@@ -4,7 +4,7 @@ import terror from "../assets/iconos/icono-terror.svg"
 import survival from "../assets/iconos/icono-survival.svg"
 import shooter from "../assets/iconos/icono-shooter.svg"
 import sandbox from "../assets/iconos/icono-sandbox.svg"
-import { Link } from "wouter"
+import { Link } from "react-router-dom"
 
 export default function Home() {
     return (
@@ -22,7 +22,7 @@ export default function Home() {
                             <br />
                             de videojuegos
                         </p>
-                        <Link href="/catalogo" className="btn-ver-mas">Ver más</Link>
+                        <Link to="/catalogo" className="btn-ver-mas">Ver más</Link>
                     </div>
                 </div>
                 <div className="cat-dest">
@@ -36,25 +36,25 @@ export default function Home() {
 
                     <div className="cont-cat">
                         <div className="categoria">
-                            <Link href="/catalogo" className="icono-cat">
+                            <Link to="/catalogo" className="icono-cat">
                                 <img src={terror} alt="Terror" />
                             </Link>
                             <h3>Terror</h3>
                         </div>
                         <div className="categoria">
-                            <Link href="/catalogo" className="icono-cat">
+                            <Link to="/catalogo" className="icono-cat">
                                 <img src={survival} alt="Survival" />
                             </Link>
                             <h3>Survival</h3>
                         </div>
                         <div className="categoria">
-                            <Link href="/catalogo" className="icono-cat">
+                            <Link to="/catalogo" className="icono-cat">
                                 <img src={shooter} alt="Shooter" />
                             </Link>
                             <h3>Shooter</h3>
                         </div>
                         <div className="categoria">
-                            <Link href="/catalogo" className="icono-cat">
+                            <Link to="/catalogo" className="icono-cat">
                                 <img src={sandbox} alt="Sandbox" />
                             </Link>
                             <h3>Sandbox</h3>
@@ -74,21 +74,21 @@ export default function Home() {
                             <h3>Categorías</h3>
                             
                             <div className="cat-lateral-item">
-                                <Link href="/catalogo" className="icono-cat-lateral">
+                                <Link to="/catalogo" className="icono-cat-lateral">
                                     <img src={terror} alt="Terror" />
                                 </Link>
                                 <span>Terror</span>
                             </div>
 
                             <div className="cat-lateral-item">
-                                <Link href="/catalogo" className="icono-cat-lateral">
+                                <Link to="/catalogo" className="icono-cat-lateral">
                                     <img src={survival} alt="Survival" />
                                 </Link>
                                 <span>Survival</span>
                             </div>
 
                             <div className="cat-lateral-item">
-                                <Link href="/catalogo" className="icono-cat-lateral">
+                                <Link to="/catalogo" className="icono-cat-lateral">
                                     <img src={shooter} alt="Shooter" />
                                 </Link>
                                 <span>Shooter</span>
@@ -96,32 +96,32 @@ export default function Home() {
                         </aside>
 
                         <div className="grid-juegos-dest">
-                            <Link href="/detallejuego" className="card-juego-dest">
+                            <Link to="/detallejuego" className="card-juego-dest">
                                 <span className="ribbon-precio">$103.000</span>
                                 <img src="URL_PORTADA_RE_REQUIEM" alt="Resident Evil Requiem" />
                             </Link>
 
-                            <Link href="/detallejuego" className="card-juego-dest">
+                            <Link to="/detallejuego" className="card-juego-dest">
                                 <span className="ribbon-precio">$60.000</span>
                                 <img src="URL_PORTADA_RE_VILLAGE" alt="Resident Evil Village" />
                             </Link>
 
-                            <Link href="/detallejuego" className="card-juego-dest">
+                            <Link to="/detallejuego" className="card-juego-dest">
                                 <span className="ribbon-precio">$60.000</span>
                                 <img src="URL_PORTADA_RE_VII" alt="Resident Evil VII" />
                             </Link>
 
-                            <Link href="/detallejuego" className="card-juego-dest">
+                            <Link to="/detallejuego" className="card-juego-dest">
                                 <span className="ribbon-precio">$60.000</span>
                                 <img src="URL_PORTADA_DYING_LIGHT" alt="Dying Light" />
                             </Link>
 
-                            <Link href="/detallejuego" className="card-juego-dest">
+                            <Link to="/detallejuego" className="card-juego-dest">
                                 <span className="ribbon-precio">$60.000</span>
                                 <img src="URL_PORTADA_DYING_LIGHT_2" alt="Dying Light 2" />
                             </Link>
 
-                            <Link href="/detallejuego" className="card-juego-dest">
+                            <Link to="/detallejuego" className="card-juego-dest">
                                 <span className="ribbon-precio">$103.000</span>
                                 <img src="URL_PORTADA_DYING_LIGHT_BEAST" alt="Dying Light The Beast" />
                             </Link>
@@ -137,7 +137,7 @@ export default function Home() {
                     </div>
 
                     <div className="cont-mas-vendidos">
-                        <Link href="/detallejuego" className="item-ranking">
+                        <Link to="/detallejuego" className="item-ranking">
                             <span className="badge-ranking top-1">1</span>
                             <img src={IMG} alt="Resident Evil Requiem" />
                             <div className="info-ranking">
@@ -146,7 +146,7 @@ export default function Home() {
                             </div>
                         </Link>
 
-                        <Link href="/detallejuego" className="item-ranking">
+                        <Link to="/detallejuego" className="item-ranking">
                             <span className="badge-ranking">2</span>
                             <img src={IMG} alt="Resident Evil Village" />
                             <div className="info-ranking">
@@ -155,7 +155,7 @@ export default function Home() {
                             </div>
                         </Link>
 
-                        <Link href="/detallejuego" className="item-ranking">
+                        <Link to="/detallejuego" className="item-ranking">
                             <span className="badge-ranking">3</span>
                             <img src={IMG} alt="Dying Light" />
                             <div className="info-ranking">
@@ -164,7 +164,7 @@ export default function Home() {
                             </div>
                         </Link>
 
-                        <Link href="/detallejuego" className="item-ranking">
+                        <Link to="/detallejuego" className="item-ranking">
                             <span className="badge-ranking">4</span>
                             <img src={IMG} alt="Dying Light The Beast" />
                             <div className="info-ranking">

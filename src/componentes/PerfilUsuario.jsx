@@ -1,7 +1,27 @@
 import "../styles/PerfilUsuario.css";
-import user from "../assets/iconos/icono-user.svg"
+import user from "../assets/iconos/icono-user.svg";
+import { useNavigate } from "react-router-dom";
 
 export default function PerfilUsuario() {
+
+    const navigate = useNavigate();
+
+    // Recuperar los datos del usuario
+    const usuario = JSON.parse(
+        localStorage.getItem("usuario") || "{}"
+    );
+
+    // Cerrar sesión
+    function cerrarSesion() {
+        localStorage.removeItem("token");
+        localStorage.removeItem("usuario");
+
+        // Actualizar el Nav
+        window.dispatchEvent(new Event("authChange"));
+
+        // Volver al catálogo
+        navigate("/catalogo");
+    }
 
     const juegosComprados = [
         {
@@ -34,21 +54,32 @@ export default function PerfilUsuario() {
         <div className="perfil-container">
 
             <div className="perfil-panel">
+
                 <div className="usuario-info">
 
                     <div className="foto-usuario">
-                        <img src={user} />
+                        <img src={user} alt="Foto de usuario" />
                     </div>
 
                     <div className="datos-usuario">
-                        <h2>Usuario1</h2>
-                        <p>Descripción...</p>
+                        <h2>{usuario.nombre || "Usuario"}</h2>
+                        <p>{usuario.email || "Sin descripción"}</p>
                     </div>
 
                     <div className="opciones-usuario">
-                        <button>Modificar perfil</button>
-                        <button>Ver lista de deseados</button>
-                        <button>Cerrar sesión</button>
+
+                        <button>
+                            Modificar perfil
+                        </button>
+
+                        <button>
+                            Ver lista de deseados
+                        </button>
+
+                        <button onClick={cerrarSesion}>
+                            Cerrar sesión
+                        </button>
+
                     </div>
 
                 </div>
@@ -61,10 +92,12 @@ export default function PerfilUsuario() {
 
                         {juegosComprados.map((juego, index) => (
                             <div className="tarjeta-perfil" key={index}>
+
                                 <img
                                     src={juego.imagen}
                                     alt={juego.nombre}
                                 />
+
                                 <p>{juego.nombre}</p>
 
                             </div>
@@ -73,9 +106,6 @@ export default function PerfilUsuario() {
                     </div>
 
                 </section>
-
-
-                {/* JUEGOS JUGADOS */}
 
                 <section className="seccion-perfil">
 

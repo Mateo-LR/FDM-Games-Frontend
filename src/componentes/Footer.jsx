@@ -1,7 +1,7 @@
 
 import "../styles/Footer.css";
 import Logo from "../assets/Logo-fdm.png"
-import { Link } from "wouter";
+import { Link } from "react-router-dom";
 
 export default function Footer() {
     return (
@@ -19,15 +19,15 @@ export default function Footer() {
                 </div>
 
                 <nav className="footer-links">
-                    <Link href="/catalogo">
+                    <Link to="/catalogo">
                         Catálogo
                     </Link>
                     <span className="separador"></span>
-                    <Link href="/sobrenosotros">
+                    <Link to="/sobrenosotros">
                         Sobre nosotros
                     </Link>
                     <span className="separador"></span>
-                    <Link href="/actualizaciones">
+                    <Link to="/actualizaciones">
                         Próximas actualizaciones
                     </Link>
 

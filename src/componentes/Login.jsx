@@ -1,20 +1,67 @@
-
 import "../styles/Login.css";
-import { Link } from "wouter";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+
+import { iniciarSesion } from "../api/auth";
 
 export default function Login() {
+
+    const [nombre, setNombre] = useState('');
+    const [pass, setPass] = useState('');
+
+    const navigate = useNavigate();
+
+    async function manejarSubmit(e) {
+        e.preventDefault();
+
+        try {
+            // Enviar los datos al backend
+            const datos = await iniciarSesion(nombre, pass);
+
+            // Guardar el token de autenticación
+            localStorage.setItem('token', datos.token);
+
+            // Guardar los datos del usuario
+            localStorage.setItem(
+                'usuario',
+                JSON.stringify(datos.usuario)
+            );
+
+            window.dispatchEvent(new Event("authChange"));
+            
+            alert('¡Bienvenido a FDM Games!');
+
+            // Redirigir al catálogo
+            navigate('/catalogo');
+
+        } catch (error) {
+            console.error(
+                'Error al iniciar sesión:',
+                error.response?.data || error.message
+            );
+
+            alert(
+                error.response?.data?.mensaje ||
+                'No se pudo iniciar sesión'
+            );
+        }
+    }
+
     return (
         <div className="login-container">
             <div className="form-login">
 
                 <h2>Login</h2>
 
-                <form>
+                <form onSubmit={manejarSubmit}>
                     <div className="campo">
                         <label>Nombre de usuario</label>
                         <input
                             type="text"
                             placeholder="Pepito12345"
+                            value={nombre}
+                            onChange={(e) => setNombre(e.target.value)}
+                            required
                         />
                     </div>
 
@@ -23,6 +70,9 @@ export default function Login() {
                         <input
                             type="password"
                             placeholder="pepito_12345"
+                            value={pass}
+                            onChange={(e) => setPass(e.target.value)}
+                            required
                         />
 
                         <span className="ojo">◉</span>
@@ -46,7 +96,7 @@ export default function Login() {
 
                     <span>¿Todavía no tenés cuenta?</span>
 
-                    <Link href="/registro" className="redir-reg">
+                    <Link to="/registro" className="redir-reg">
                         Registrate acá
                     </Link>
 

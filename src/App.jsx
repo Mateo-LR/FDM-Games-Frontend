@@ -1,5 +1,5 @@
 import './styles/App.css'
-import {Route, Switch} from "wouter"
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from './componentes/Home'
 import Catalogo from './componentes/Catalogo'
 import Biblioteca from './componentes/Biblioteca'
@@ -17,19 +17,21 @@ import Actualizaciones from './componentes/Actualizaciones'
 function App() {
   return (
    <>
-    <Nav />
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/catalogo" component={Catalogo} />
-        <Route path="/biblioteca" component={Biblioteca} />
-        <Route path="/login" component={Login} />
-        <Route path="/registro" component={Registro} />
-        <Route path="/detallejuego" component={DetalleJuego} />
-        <Route path="/perfilusuario" component={PerfilUsuario} />
-        <Route path="/sobrenosotros" component={SobreNosotros} />
-        <Route path="/actualizaciones" component={Actualizaciones} />
-      </Switch>
-    <Footer />
+      <BrowserRouter>
+        <Nav />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/catalogo" element={<Catalogo />} />
+          <Route path="/biblioteca" element={<Biblioteca />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/registro" element={<Registro />} />
+          <Route path="/detallejuego" element={<DetalleJuego />} />
+          <Route path="/perfilusuario" element={<PerfilUsuario />} />
+          <Route path="/sobrenosotros" element={<SobreNosotros />} />
+          <Route path="/actualizaciones" element={<Actualizaciones />} />
+        </Routes>
+        <Footer />
+      </BrowserRouter>
    </>
    
   )

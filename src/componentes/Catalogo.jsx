@@ -1,105 +1,134 @@
-import "../styles/Catalogo.css"
-import { Link } from "wouter";
+
+import "../styles/Catalogo.css";
+import "../styles/Modal.css";
+import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 export default function Catalogo() {
+
+    const [juegos, setJuegos] = useState([]);
+    const [modalAbierto, setModalAbierto] = useState(false);
+    const [juegoSeleccionado, setJuegoSeleccionado] = useState(null);
+
+    const cargarJuegos = async () => {
+        try {
+            const datos = await obtenerJuegos();
+            setJuegos(datos.juegos);
+        } catch (error) {
+            console.error("Error al cargar los juegos:", error);
+        }
+    };
+
+    useEffect(() => {
+        cargarJuegos();
+    }, []);
+
+    const abrirCrear = () => {
+        setJuegoSeleccionado(null);
+        setModalAbierto(true);
+    };
+
+    const abrirEditar = (juego) => {
+        setJuegoSeleccionado(juego);
+        setModalAbierto(true);
+    };
+
+    const cerrarModal = () => {
+        setModalAbierto(false);
+        setJuegoSeleccionado(null);
+    };
+
+    const guardarJuego = async (datos) => {
+        try {
+            if (juegoSeleccionado) {
+                await modificarJuego(juegoSeleccionado.idJuego, datos);
+            } else {
+                await crearJuego(datos);
+            }
+
+            cerrarModal();
+            await cargarJuegos();
+
+        } catch (error) {
+            console.error("Error al guardar el juego:", error);
+        }
+    };
+
     return (
         <div className="catalogo">
 
             <div className="catalogo-header">
                 <button className="btn-filtros">Filtros</button>
                 <h2>Secciones</h2>
+
+                <button onClick={abrirCrear}>
+                    Crear juego
+                </button>
             </div>
 
             <section className="seccion">
+
                 <div className="seccion-header">
                     <h3>Zombis</h3>
-                    <Link href="" className="redir-sec">Ver sección completa ⟶</Link>
+                    <Link to="/seccion/zombis" className="redir-sec">
+                        Ver sección completa ⟶
+                    </Link>
                 </div>
+
                 <div className="cont-juegos">
                     <span className="flecha">‹</span>
+
                     <div className="cont-zombis">
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
-                            </div>
-                            <h3>Resident Evil Requiem</h3>
-                            <Link href="/detalleprod"> Detalle producto </Link>
-                        </div>
 
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
-                            </div>
-                            <h3>Resident Evil Village</h3>
-                        </div>
+                        {juegos.map((juego) => (
+                            <div className="juego" key={juego.idJuego}>
 
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
-                            </div>
-                            <h3>Resident Evil 7</h3>
-                        </div>
+                                <div className="portada">
+                                    <img src={juego.Portada} alt={juego.Titulo} />
+                                    <span className="precio">${juego.Precio}</span>
+                                </div>
 
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
+                                <h3>{juego.nombre}</h3>
+
+                                <button onClick={() => abrirEditar(juego)}>
+                                    Editar
+                                </button>
+
                             </div>
-                            <h3>Dying Light</h3>
-                        </div>
+                        ))}
+
                     </div>
+
                     <span className="flecha">›</span>
                 </div>
+
             </section>
 
-            <section className="seccion">
-                <div className="seccion-header">
-                    <h3>Zombis</h3>
-                    <Link href="" className="redir-sec">Ver sección completa ⟶</Link>
-                </div>
-                <div className="cont-juegos">
-                    <span className="flecha">‹</span>
-                    <div className="cont-zombis">
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
-                            </div>
-                            <h3>Resident Evil Requiem</h3>
-                        </div>
+            {modalAbierto && (
+                <div className="modal-overlay" onClick={cerrarModal}>
+                    <div
+                        className="modal-contenido"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <button
+                            className="modal-cerrar"
+                            onClick={cerrarModal}
+                        >
+                            ✕
+                        </button>
 
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
-                            </div>
-                            <h3>Resident Evil Village</h3>
-                        </div>
-
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
-                            </div>
-                            <h3>Resident Evil 7</h3>
-                        </div>
-
-                        <div className="juego">
-                            <div className="portada">
-                                <img src="" alt="" />
-                                <span className="precio">$60.000</span>
-                            </div>
-                            <h3>Dying Light</h3>
-                        </div>
+                        <FormularioJuego
+                            juego={juegoSeleccionado}
+                            onGuardar={guardarJuego}
+                            onCancelar={cerrarModal}
+                            onEliminar={(id) => {
+                                console.log("Eliminar videojuego:", id);
+                            }}
+                        />
                     </div>
-                    <span className="flecha">›</span>
                 </div>
-            </section>
+            )}
 
         </div>
     );
 }
-

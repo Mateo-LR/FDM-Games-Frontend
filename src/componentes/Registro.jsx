@@ -1,8 +1,35 @@
-
+import { useState } from "react";
 import "../styles/Registro.css";
-import { Link } from "wouter";
+import { Link } from "react-router-dom";
+import { registrar } from "../api/auth";
 
-export default function Login() {
+export default function Registro() {
+    
+    const [nombre, setNombre] = useState('');
+    const [email, setEmail] = useState('');
+    const [pass, setPass] = useState('');
+    
+    async function manejarSubmit(e) {
+        e.preventDefault();
+
+        try{
+            const datos = await registrar(nombre,email,pass)
+            console.log('Datos enviados')
+        }
+        catch (error) {
+            console.error(
+                'Error al registrar:',
+                error.response?.data || error.message
+            );
+
+            alert(
+                error.response?.data?.mensaje ||
+                'No se pudo registrar el usuario'
+            );
+        }
+        
+    };
+
     return (
         <div className="registro-container">
 
@@ -12,7 +39,7 @@ export default function Login() {
 
                 <h2>Registro</h2>
 
-                <form>
+                <form onSubmit={manejarSubmit}>
 
                     <div className="campo">
                         <label>
@@ -20,7 +47,11 @@ export default function Login() {
                         </label>
                         <input 
                             type="text"
-                            placeholder="Usuario1" 
+                            name="nombre"
+                            placeholder="Usuario1"
+                            value={nombre}
+                            onChange={(e) =>setNombre(e.target.value)}
+                            required
                         />
                     </div>
 
@@ -29,8 +60,12 @@ export default function Login() {
                             Correo electrónico
                         </label>
                         <input 
-                            type="email" 
+                            type="email"
+                            name="mail"
                             placeholder="usuario1@gmail.com"
+                            value={email}
+                            onChange={(e) =>setEmail(e.target.value)}
+                            required
                         />
                     </div>
 
@@ -41,8 +76,12 @@ export default function Login() {
 
                         <div className="input-password">
                             <input 
-                                type="password" 
-                                placeholder="password1"
+                                type="password"
+                                name="contraseña"
+                                placeholder="123456"
+                                value={pass}
+                                onChange={(e) =>setPass(e.target.value)}
+                                required
                             />
                             <span className="ojo">◉</span>
                         </div>
@@ -56,7 +95,7 @@ export default function Login() {
 
                 <div className="redireccion">
                     <span>Ya tenés cuenta?</span>
-                    <Link href="/login" className="redir-reg">
+                    <Link to="/login" className="redir-reg">
                         Inicia sesión
                     </Link>
                 </div>
