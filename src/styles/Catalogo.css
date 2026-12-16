@@ -34,7 +34,7 @@ h2{
     width: 165px;
     padding: 8px;
     border: none;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #8b1007;
     color: white;
     font-size: 18px;
@@ -117,26 +117,19 @@ h2{
 .portada img {
     width: 25vh;
     height: 100%;
-
     object-fit: cover;
 }
 
 .precio {
     position: absolute;
-
     top: 12px;
     right: -27px;
-
     width: 110px;
-
     background: #c90000;
     color: white;
-
     font-size: 13px;
     text-align: center;
-
     padding: 5px 0;
-
     transform: rotate(40deg);
 }
 
@@ -150,8 +143,6 @@ h2{
 
     margin-top: 8px;
 }
-
-/* FLECHAS */
 
 .flecha {
     position: absolute;
@@ -167,4 +158,38 @@ h2{
 
 .flecha:last-child {
     right: 5px;
+}
+
+.btn-crear-juego {
+    width: 165px;
+    padding: 8px;
+    position: absolute;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background-color: #791512;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-crear-juego:hover {
+    background-color: #931b17;
+}
+
+.btn-crear-juego:active {
+    transform: scale(0.98);
+}
+
+.btn-crear-juego .icono-mas {
+    width: 24px;
+    height: 24px;
+    stroke-linecap: butt;
 }

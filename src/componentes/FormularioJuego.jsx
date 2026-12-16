@@ -148,32 +148,48 @@ export default function FormularioJuego({
             setArchivoBanner(archivo);
             setPreviewBanner(URL.createObjectURL(archivo));
         }
-    };
-
-    const manejarSubmit = (e) => {
-        e.preventDefault();
-
-        const datos = {
-            Titulo: formulario.titulo,
-            DescJuego: formulario.descripcion,
-            Precio: Number(formulario.precio),
-            Saga: formulario.saga,
-            Categoria: formulario.categorias,
-            Tipo: formulario.tipos,
-            Portada: formulario.portada,
-            Banner: formulario.banner,
-            archivoPortada,
-            archivoBanner
         };
 
-        onGuardar(datos);
-    };
+        
+        const manejarSubmit = (e) => {
+            e.preventDefault();
+
+            const datos = new FormData();
+
+            datos.append("Titulo", formulario.titulo);
+            datos.append("DescJuego", formulario.descripcion);
+            datos.append("Precio", Number(formulario.precio));
+            datos.append("Saga", formulario.saga);
+            datos.append("Categoria", JSON.stringify(formulario.categorias));
+            datos.append("Tipo", JSON.stringify(formulario.tipos));
+            datos.append("Portada", formulario.portada || "");
+            datos.append("Banner", formulario.banner || "");
+            if (archivoPortada) {
+                datos.append("portada", archivoPortada);
+            }
+
+            if (archivoBanner) {
+                datos.append("banner", archivoBanner);
+            }
+
+            onGuardar(datos);
+        };
 
     const manejarEliminar = () => {
         if (onEliminar && juego) {
             onEliminar(juego.idJuego);
         }
     };
+
+    const obtenerRutaImagen = (ruta) => {
+    if (!ruta) return "";
+
+    if (ruta.startsWith("http") || ruta.startsWith("blob:")) {
+        return ruta;
+    }
+
+    return `http://localhost:3000${ruta}`;
+};
 
     return (
         <div className="formulario-juego">
@@ -233,8 +249,6 @@ export default function FormularioJuego({
                     </div>
 
                 </div>
-
-                {/* Categorías */}
                 <div className="campo-formulario">
                     <label>Categoría</label>
 
@@ -276,8 +290,6 @@ export default function FormularioJuego({
 
                     </div>
                 </div>
-
-                {/* Tipos */}
                 <div className="campo-formulario">
                     <label>Tipo</label>
 
@@ -319,8 +331,6 @@ export default function FormularioJuego({
 
                     </div>
                 </div>
-
-                {/* Portada */}
                 <div className="campo-formulario">
                     <label>Portada</label>
 
@@ -328,7 +338,16 @@ export default function FormularioJuego({
 
                         <div className="preview-portada">
                             {previewPortada ? (
-                                <img src={previewPortada} alt="Vista previa de portada" />
+                                <div className="preview-portada">
+                                    {previewPortada ? (
+                                        <img
+                                            src={obtenerRutaImagen(previewPortada)}
+                                            alt="Vista previa de portada"
+                                        />
+                                    ) : (
+                                        <span>Sin imagen</span>
+                                    )}
+                                </div>
                             ) : (
                                 <span>Sin imagen</span>
                             )}
@@ -347,14 +366,21 @@ export default function FormularioJuego({
 
                     </div>
                 </div>
-
-                {/* Banner */}
                 <div className="campo-formulario">
                     <label>Banner</label>
 
                     <div className="preview-banner">
                         {previewBanner ? (
-                            <img src={previewBanner} alt="Vista previa del banner" />
+                            <div className="preview-banner">
+                                {previewBanner ? (
+                                    <img
+                                        src={obtenerRutaImagen(previewBanner)}
+                                        alt="Vista previa de portada"
+                                    />
+                                ) : (
+                                    <span>Sin imagen</span>
+                                )}
+                            </div>
                         ) : (
                             <span>Sin imagen</span>
                         )}

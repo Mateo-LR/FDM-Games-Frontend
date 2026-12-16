@@ -70,10 +70,24 @@ export default function Catalogo() {
 
             cerrarModal();
             await cargarJuegos();
-
         } catch (error) {
             console.error("Error al eliminar el juego:", error);
         }
+    };
+
+    const obtenerRutaImagen = (ruta) => {
+        if (!ruta) return null;
+
+        if (ruta.startsWith("http")) {
+            return ruta;
+        }
+
+        // Si la ruta no contiene la carpeta juegos, la agregamos.
+        if (!ruta.includes("/juegos/")) {
+            ruta = `/uploads/juegos/${ruta.split("/").pop()}`;
+        }
+
+        return `http://localhost:3000${ruta}`;
     };
 
     return (
@@ -83,8 +97,17 @@ export default function Catalogo() {
                 <button className="btn-filtros">Filtros</button>
                 <h2>Secciones</h2>
 
-                <button onClick={abrirCrear}>
-                    Crear juego
+                <button className="btn-crear-juego" onClick={abrirCrear}>
+                    <span>crear juego</span>
+                    <svg 
+                        className="icono-mas" 
+                        viewBox="0 0 24 24" 
+                        fill="none" 
+                        stroke="currentColor" 
+                        strokeWidth="1.5"
+                    >
+                        <path d="M12 3v18M3 12h18" />
+                    </svg>
                 </button>
             </div>
 
@@ -106,7 +129,18 @@ export default function Catalogo() {
                             <div className="juego" key={juego.idJuego}>
 
                                 <div className="portada">
-                                    <img src={juego.Portada} alt={juego.Titulo} />
+                                    {juego.Portada ? (
+                                        <img
+                                            src={obtenerRutaImagen(juego.Portada)}
+                                            alt={juego.Titulo}
+                                            onError={(e) => {
+                                                console.log("Error al cargar:", e.target.src);
+                                            }}
+                                        />
+                                    ) : (
+                                        <span>Sin portada disponible</span>
+                                    )}
+
                                     <span className="precio">${juego.Precio}</span>
                                 </div>
 
