@@ -1,8 +1,9 @@
-
 import "../styles/Catalogo.css";
 import "../styles/Modal.css";
 import { Link } from "react-router-dom";
 import { useState, useEffect } from "react";
+import FormularioJuego from "./FormularioJuego"
+import {obtenerJuegos, crearJuego, eliminarJuego, modificarJuego} from "../api/juegos"
 
 export default function Catalogo() {
 
@@ -13,7 +14,10 @@ export default function Catalogo() {
     const cargarJuegos = async () => {
         try {
             const datos = await obtenerJuegos();
-            setJuegos(datos.juegos);
+            console.log("Respuesta completa:", datos);
+            const listaJuegos = datos.juegos.juegos;
+            console.log("Lista de juegos:", listaJuegos);
+            setJuegos(Array.isArray(listaJuegos) ? listaJuegos : []);
         } catch (error) {
             console.error("Error al cargar los juegos:", error);
         }
@@ -54,6 +58,24 @@ export default function Catalogo() {
         }
     };
 
+    async function borrarJuego (id){
+        const confirmar = window.confirm(
+            "¿Estás seguro de que querés eliminar este videojuego?"
+        );
+
+        if (!confirmar) return;
+
+        try {
+            await eliminarJuego(id);
+
+            cerrarModal();
+            await cargarJuegos();
+
+        } catch (error) {
+            console.error("Error al eliminar el juego:", error);
+        }
+    };
+
     return (
         <div className="catalogo">
 
@@ -88,7 +110,7 @@ export default function Catalogo() {
                                     <span className="precio">${juego.Precio}</span>
                                 </div>
 
-                                <h3>{juego.nombre}</h3>
+                                <h3>{juego.Titulo}</h3>
 
                                 <button onClick={() => abrirEditar(juego)}>
                                     Editar
@@ -121,9 +143,7 @@ export default function Catalogo() {
                             juego={juegoSeleccionado}
                             onGuardar={guardarJuego}
                             onCancelar={cerrarModal}
-                            onEliminar={(id) => {
-                                console.log("Eliminar videojuego:", id);
-                            }}
+                            onEliminar={borrarJuego}
                         />
                     </div>
                 </div>

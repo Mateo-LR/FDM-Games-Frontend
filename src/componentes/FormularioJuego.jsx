@@ -112,7 +112,6 @@ export default function FormularioJuego({
         }));
     };
 
-    // Agregar un tipo
     const agregarTipo = () => {
         const tipo = nuevoTipo.trim();
 
@@ -126,7 +125,6 @@ export default function FormularioJuego({
         setNuevoTipo("");
     };
 
-    // Eliminar un tipo
     const eliminarTipo = (tipo) => {
         setFormulario(prev => ({
             ...prev,
@@ -134,7 +132,6 @@ export default function FormularioJuego({
         }));
     };
 
-    // Seleccionar portada
     const manejarPortada = (e) => {
         const archivo = e.target.files[0];
 
@@ -144,7 +141,6 @@ export default function FormularioJuego({
         }
     };
 
-    // Seleccionar banner
     const manejarBanner = (e) => {
         const archivo = e.target.files[0];
 

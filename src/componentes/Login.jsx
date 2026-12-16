@@ -15,24 +15,19 @@ export default function Login() {
         e.preventDefault();
 
         try {
-            // Enviar los datos al backend
             const datos = await iniciarSesion(nombre, pass);
 
-            // Guardar el token de autenticación
             localStorage.setItem('token', datos.token);
 
-            // Guardar los datos del usuario
             localStorage.setItem(
                 'usuario',
                 JSON.stringify(datos.usuario)
             );
 
             window.dispatchEvent(new Event("authChange"));
-            
             alert('¡Bienvenido a FDM Games!');
 
-            // Redirigir al catálogo
-            navigate('/catalogo');
+            navigate('/');
 
         } catch (error) {
             console.error(
