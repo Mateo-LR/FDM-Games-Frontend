@@ -7,7 +7,7 @@ import FormularioJuego from "./FormularioJuego";
 import { modificarJuego } from "../api/juegos";
 import { createPortal } from "react-dom";
 
-export default function DetalleJuego() {
+export default function DetalleJuego({ onAgregarCarrito }) {
     const { id } = useParams();
     const [juego, setJuego] = useState(null);
     const [cargando, setCargando] = useState(true);
@@ -177,9 +177,12 @@ export default function DetalleJuego() {
                             <h2>${juego.Precio}</h2>
                         </div>
 
-                        <button className="btn-carrito">
-                            <span>+</span> Añadir al carrito
-                        </button>
+                    <button
+                        className="btn-carrito"
+                        onClick={() => onAgregarCarrito?.(juego.idJuego)}
+                    >
+                        <span>+</span> Añadir al carrito
+                    </button>
                     </div>
 
                 </aside>

@@ -15,7 +15,6 @@ export async function modificarJuego(id, datos) {
     return respuesta.data;
 }
 
-
 export async function eliminarJuego(id) {
     const respuesta = await api.delete(`/api/juegos/${id}`);
     return respuesta.data;

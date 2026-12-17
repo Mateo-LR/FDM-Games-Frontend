@@ -1,36 +1,93 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
+import {
+    obtenerBiblioteca,
+    modificarFavorito
+} from "../api/biblioteca";
+
 import "../styles/Biblioteca.css";
 
-export default function Biblioteca({ juegos = [], onToggleFavorito }) {
+const obtenerRutaImagen = (ruta) => {
+    if (!ruta) return "/placeholder.png";
+    if (ruta.startsWith("http")) return ruta;
 
+    return `http://localhost:3000/${ruta.replace(/^\/+/, "")}`;
+};
+
+export default function Biblioteca() {
+    const [juegos, setJuegos] = useState([]);
     const [soloFavoritos, setSoloFavoritos] = useState(false);
-    const [categoria, setCategoria] = useState("Todas");
     const [orden, setOrden] = useState("todos");
+    const [cargando, setCargando] = useState(true);
 
-    const categorias = [
-        "Todas",
-        ...new Set(juegos.map(juego => juego.categoria).filter(Boolean))
-    ];
+    useEffect(() => {
+        cargarBiblioteca();
+    }, []);
+
+    const cargarBiblioteca = async () => {
+        try {
+            setCargando(true);
+
+            const respuesta = await obtenerBiblioteca();
+            setJuegos(respuesta.juegos || []);
+
+        } catch (error) {
+            console.error("Error al cargar biblioteca:", error);
+        } finally {
+            setCargando(false);
+        }
+    };
+
+    const toggleFavorito = async (juego) => {
+        const nuevoFavorito =
+            Number(juego.Favorito) === 1 ? 0 : 1;
+
+        try {
+            await modificarFavorito(
+                juego.idJuego,
+                nuevoFavorito
+            );
+
+            setJuegos(anterior =>
+                anterior.map(item =>
+                    item.idJuego === juego.idJuego
+                        ? { ...item, Favorito: nuevoFavorito }
+                        : item
+                )
+            );
+
+        } catch (error) {
+            console.error("Error al modificar favorito:", error);
+            alert("No se pudo actualizar el favorito");
+        }
+    };
 
     const juegosFiltrados = juegos
-        .filter(juego => {
-            const coincideFavorito = !soloFavoritos || juego.favorito;
-            const coincideCategoria =
-                categoria === "Todas" || juego.categoria === categoria;
-
-            return coincideFavorito && coincideCategoria;
-        })
+        .filter(juego =>
+            !soloFavoritos ||
+            Number(juego.Favorito) === 1
+        )
         .sort((a, b) => {
             if (orden === "az") {
-                return a.nombre.localeCompare(b.nombre);
+                return a.Titulo.localeCompare(b.Titulo);
             }
 
             if (orden === "za") {
-                return b.nombre.localeCompare(a.nombre);
+                return b.Titulo.localeCompare(a.Titulo);
             }
 
             return 0;
         });
+
+    if (cargando) {
+        return (
+            <main className="biblioteca">
+                <div className="biblioteca-overlay">
+                    <p>Cargando biblioteca...</p>
+                </div>
+            </main>
+        );
+    }
 
     return (
         <main className="biblioteca">
@@ -38,100 +95,114 @@ export default function Biblioteca({ juegos = [], onToggleFavorito }) {
             <div className="biblioteca-overlay">
 
                 <header className="biblioteca-header">
+
                     <div>
                         <h1>Mi biblioteca</h1>
-                        <p>Todos tus juegos en un solo lugar</p>
+                        <p>Todos tus juegos en un solo lugar.</p>
                     </div>
 
                     <span className="contador-juegos">
-                        {juegosFiltrados.length} juegos
+                        {juegos.length} juegos
                     </span>
+
                 </header>
 
-                <section className="biblioteca-contenido">
+                <section className="biblioteca-filtros">
 
-                    <div className="biblioteca-filtros">
+                    <button
+                        className={`filtro-favoritos ${
+                            soloFavoritos ? "activo" : ""
+                        }`}
+                        onClick={() =>
+                            setSoloFavoritos(!soloFavoritos)
+                        }
+                    >
+                        <span>♥</span>
+                        Favoritos
+                    </button>
 
-                        <button
-                            className={`filtro-favoritos ${soloFavoritos ? "activo" : ""}`}
-                            onClick={() => setSoloFavoritos(!soloFavoritos)}
+                    <div className="filtro-select">
+
+                        <select
+                            value={orden}
+                            onChange={(e) => setOrden(e.target.value)}
                         >
-                            <span>♥</span>
-                            Favoritos
-                        </button>
-
-                        <div className="filtro-select">
-                            <select
-                                value={categoria}
-                                onChange={(e) => setCategoria(e.target.value)}
-                            >
-                                {categorias.map(cat => (
-                                    <option key={cat} value={cat}>
-                                        {cat === "Todas" ? "Categoría" : cat}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="filtro-select">
-                            <select
-                                value={orden}
-                                onChange={(e) => setOrden(e.target.value)}
-                            >
-                                <option value="todos">Todos los juegos</option>
-                                <option value="az">Nombre: A - Z</option>
-                                <option value="za">Nombre: Z - A</option>
-                            </select>
-                        </div>
+                            <option value="todos">Ordenar por</option>
+                            <option value="az">Nombre A-Z</option>
+                            <option value="za">Nombre Z-A</option>
+                        </select>
 
                     </div>
 
-                    <div className="biblioteca-grid">
+                </section>
 
-                        {juegosFiltrados.length > 0 ? (
+                <section className="biblioteca-grid">
 
-                            juegosFiltrados.map(juego => (
+                    {juegosFiltrados.length === 0 ? (
 
-                                <article className="juego-card" key={juego.id}>
+                        <div className="biblioteca-vacia">
+                            <span>♥</span>
 
-                                    <div className="juego-portada">
+                            <h2>
+                                {soloFavoritos
+                                    ? "No tenés favoritos"
+                                    : "Tu biblioteca está vacía"}
+                            </h2>
 
-                                        <img
-                                            src={juego.imagen}
-                                            alt={juego.nombre}
-                                        />
+                            <p>
+                                {soloFavoritos
+                                    ? "Marcá tus juegos favoritos para encontrarlos acá."
+                                    : "Cuando compres un juego, aparecerá en esta sección."}
+                            </p>
+                        </div>
 
-                                        <button
-                                            className={`boton-corazon ${juego.favorito ? "favorito" : ""}`}
-                                            onClick={() => onToggleFavorito?.(juego.id)}
-                                            aria-label="Cambiar favorito"
-                                        >
-                                            ♥
-                                        </button>
+                    ) : (
 
-                                        <div className="portada-overlay">
-                                            <span>{juego.categoria}</span>
-                                        </div>
+                        juegosFiltrados.map(juego => (
 
+                            <article
+                                className="juego-card"
+                                key={juego.idJuego}
+                            >
+
+                                <div className="juego-portada">
+
+                                    <img
+                                        src={obtenerRutaImagen(juego.Portada)}
+                                        alt={juego.Titulo}
+                                    />
+
+                                    <button
+                                        className={`boton-corazon ${
+                                            Number(juego.Favorito) === 1
+                                                ? "favorito"
+                                                : ""
+                                        }`}
+                                        onClick={() =>
+                                            toggleFavorito(juego)
+                                        }
+                                        title="Agregar a favoritos"
+                                    >
+                                        {Number(juego.Favorito) === 1
+                                            ? "♥"
+                                            : "♡"}
+                                    </button>
+
+                                    <div className="portada-overlay">
+                                        <span>
+                                            {juego.Categoria || "Videojuego"}
+                                        </span>
                                     </div>
 
-                                    <h3>{juego.nombre}</h3>
+                                </div>
 
-                                </article>
+                                <h3>{juego.Titulo}</h3>
 
-                            ))
+                            </article>
 
-                        ) : (
+                        ))
 
-                            <div className="biblioteca-vacia">
-                                <span>♥</span>
-                                <h2>No hay juegos para mostrar</h2>
-                                <p>Probá cambiar los filtros de tu biblioteca.</p>
-                            </div>
-
-                        )}
-
-                    </div>
+                    )}
 
                 </section>
 

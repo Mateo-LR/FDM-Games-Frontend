@@ -1,13 +1,13 @@
-
 import { useEffect, useState } from "react";
 import "../styles/FormularioJuego.css";
+import { obtenerCategorias } from "../api/categorias";
 
 export default function FormularioJuego({
     juego,
     onGuardar,
     onCancelar,
     onEliminar
-}) {
+}){
 
     const [formulario, setFormulario] = useState({
         titulo: "",
@@ -20,16 +20,13 @@ export default function FormularioJuego({
         banner: ""
     });
 
-    const [nuevaCategoria, setNuevaCategoria] = useState("");
     const [nuevoTipo, setNuevoTipo] = useState("");
-
     const [archivoPortada, setArchivoPortada] = useState(null);
     const [archivoBanner, setArchivoBanner] = useState(null);
-
     const [previewPortada, setPreviewPortada] = useState("");
     const [previewBanner, setPreviewBanner] = useState("");
-
     const [errores, setErrores] = useState({});
+    const [categoriasDisponibles, setCategoriasDisponibles] = useState([]);
 
     const validar = () => {
         const nuevos = {};
@@ -44,11 +41,25 @@ export default function FormularioJuego({
     };
 
     useEffect(() => {
+        const cargarCategorias = async () => {
+            try {
+                const respuesta = await obtenerCategorias();
+                setCategoriasDisponibles(respuesta.categorias || []);
+            } catch (error) {
+                console.error("Error al obtener categorías:", error);
+            }
+        };
+
+        cargarCategorias();
+    }, []);
+
+
+    useEffect(() => {
         if (juego) {
-            const categorias = Array.isArray(juego.Categoria)
-                ? juego.Categoria
-                : juego.Categoria
-                    ? [juego.Categoria]
+            const categorias = Array.isArray(juego.CategoriaIds)
+                ? juego.CategoriaIds.map(Number)
+                : typeof juego.CategoriaIds === "string" && juego.CategoriaIds
+                    ? juego.CategoriaIds.split(",").map(Number)
                     : [];
 
             const tipos = Array.isArray(juego.Tipo)
@@ -89,7 +100,6 @@ export default function FormularioJuego({
 
         setArchivoPortada(null);
         setArchivoBanner(null);
-        setNuevaCategoria("");
         setNuevoTipo("");
 
     }, [juego]);
@@ -99,29 +109,6 @@ export default function FormularioJuego({
         setFormulario(prev => ({
             ...prev,
             [name]: value
-        }));
-    };
-
-    const agregarCategoria = () => {
-        const categoria = nuevaCategoria.trim();
-
-        if (
-            categoria &&
-            !formulario.categorias.includes(categoria)
-        ) {
-            setFormulario(prev => ({
-                ...prev,
-                categorias: [...prev.categorias, categoria]
-            }));
-        }
-
-        setNuevaCategoria("");
-    };
-
-    const eliminarCategoria = (categoria) => {
-        setFormulario(prev => ({
-            ...prev,
-            categorias: prev.categorias.filter(c => c !== categoria)
         }));
     };
 
@@ -173,9 +160,7 @@ export default function FormularioJuego({
         datos.append("Titulo", formulario.titulo);
         datos.append("DescJuego", formulario.descripcion);
         datos.append("Precio", Number(formulario.precio));
-        datos.append("Saga", formulario.saga);
         datos.append("Categoria", JSON.stringify(formulario.categorias));
-        datos.append("Tipo", JSON.stringify(formulario.tipos));
         datos.append("Portada", formulario.portada || "");
         datos.append("Banner", formulario.banner || "");
         if (archivoPortada) {
@@ -262,42 +247,36 @@ export default function FormularioJuego({
 
                 </div>
                 <div className="campo-formulario">
-                    <label>Categoría</label>
-                    <div className="etiquetas">
+                    <label>Categorías</label>
 
-                        {formulario.categorias.map((categoria) => (
-                            <span className="etiqueta" key={categoria}>
-                                {categoria}
-                                <button
-                                    type="button"
-                                    onClick={() => eliminarCategoria(categoria)}
-                                >
-                                    ×
-                                </button>
-                            </span>
+                    <div className="lista-categorias">
+                        {categoriasDisponibles.map((categoria) => (
+                            <label
+                                className="categoria-opcion"
+                                key={categoria.idCategoria}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={formulario.categorias.includes(
+                                        Number(categoria.idCategoria)
+                                    )}
+                                    onChange={(e) => {
+                                        const id = Number(categoria.idCategoria);
+
+                                        setFormulario(prev => ({
+                                            ...prev,
+                                            categorias: e.target.checked
+                                                ? [...prev.categorias, id]
+                                                : prev.categorias.filter(
+                                                    categoriaId => categoriaId !== id
+                                                )
+                                        }));
+                                    }}
+                                />
+
+                                {categoria.Nombre}
+                            </label>
                         ))}
-
-                        <input
-                            className="input-etiqueta"
-                            value={nuevaCategoria}
-                            onChange={(e) => setNuevaCategoria(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    agregarCategoria();
-                                }
-                            }}
-                            placeholder="Nueva categoría"
-                        />
-
-                        <button
-                            type="button"
-                            className="btn-agregar"
-                            onClick={agregarCategoria}
-                        >
-                            +
-                        </button>
-
                     </div>
                 </div>
                 <div className="campo-formulario">
@@ -348,16 +327,10 @@ export default function FormularioJuego({
 
                         <div className="preview-portada">
                             {previewPortada ? (
-                                <div className="preview-portada">
-                                    {previewPortada ? (
-                                        <img
-                                            src={obtenerRutaImagen(previewPortada)}
-                                            alt="Vista previa de portada"
-                                        />
-                                    ) : (
-                                        <span>Sin imagen</span>
-                                    )}
-                                </div>
+                                <img
+                                    src={obtenerRutaImagen(previewPortada)}
+                                    alt="Vista previa de portada"
+                                />
                             ) : (
                                 <span>Sin imagen</span>
                             )}
@@ -381,20 +354,13 @@ export default function FormularioJuego({
 
                     <div className="preview-banner">
                         {previewBanner ? (
-                            <div className="preview-banner">
-                                {previewBanner ? (
-                                    <img
-                                        src={obtenerRutaImagen(previewBanner)}
-                                        alt="Vista previa de portada"
-                                    />
-                                ) : (
-                                    <span>Sin imagen</span>
-                                )}
-                            </div>
+                            <img
+                                src={obtenerRutaImagen(previewBanner)}
+                                alt="Vista previa de banner"
+                            />
                         ) : (
                             <span>Sin imagen</span>
                         )}
-                        {errores.banner && <p className="mensaje-error">{errores.banner}</p>}
                     </div>
 
                     <label className="btn-archivo">

@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { registrar } from "../api/auth";
 
 export default function Registro() {
-    
     const [nombre, setNombre] = useState('');
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');

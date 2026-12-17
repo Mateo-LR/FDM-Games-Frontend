@@ -1,0 +1,381 @@
+
+.carrito {
+    min-height: 100vh;
+    position: relative;
+    background: #171717;
+    color: white;
+    padding-bottom: 120px;
+    overflow: hidden;
+}
+
+.carrito-fondo {
+    position: fixed;
+    inset: 0;
+    background:
+        linear-gradient(rgba(15, 15, 15, 0.82), rgba(15, 15, 15, 0.94)),
+        url("/imagenes/fondo-carrito.jpg") center/cover no-repeat;
+    z-index: 0;
+}
+
+.carrito-contenido {
+    position: relative;
+    z-index: 1;
+    max-width: 1250px;
+    margin: auto;
+    padding: 35px 25px;
+}
+
+/* ENCABEZADO */
+
+.carrito-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 25px;
+    background: rgba(32, 32, 32, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.carrito-icono {
+    font-size: 38px;
+    color: #fff;
+}
+
+.carrito-header h1 {
+    font-size: 27px;
+    margin: 0;
+}
+
+.carrito-header p {
+    margin: 5px 0 0;
+    color: #aaa;
+    font-size: 14px;
+}
+
+.carrito-contador {
+    margin-left: auto;
+    background: rgba(190, 0, 0, 0.15);
+    border: 1px solid rgba(220, 0, 0, 0.35);
+    color: #ff5555;
+    padding: 9px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* LISTA */
+
+.carrito-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.carrito-producto {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 18px;
+    background: rgba(35, 35, 35, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    transition: 0.25s;
+}
+
+.carrito-producto:hover {
+    border-color: rgba(220, 0, 0, 0.55);
+    transform: translateY(-2px);
+}
+
+.producto-portada {
+    width: 95px;
+    height: 125px;
+    object-fit: cover;
+    border-radius: 7px;
+    background: #111;
+}
+
+.producto-detalles {
+    flex: 1;
+    min-width: 0;
+}
+
+.producto-detalles h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.producto-precio {
+    color: #ff4545;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.producto-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 35px;
+    margin-top: 17px;
+}
+
+.producto-etiquetas div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: #ccc;
+}
+
+.producto-etiquetas .etiqueta-titulo {
+    color: #888;
+    font-size: 12px;
+}
+
+/* ACCIONES */
+
+.producto-acciones {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-eliminar {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    border: none;
+    background: transparent;
+    color: #ff4444;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.carrito-producto {
+    position: relative;
+}
+
+.producto-cantidad {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #171717;
+    border: 1px solid #444;
+    padding: 6px 9px;
+    border-radius: 7px;
+}
+
+.producto-cantidad button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.producto-cantidad button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.producto-cantidad span {
+    min-width: 18px;
+    text-align: center;
+}
+
+.btn-ver-juego {
+    background: #a90000;
+    color: white;
+    text-decoration: none;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 13px;
+    transition: 0.2s;
+}
+
+.btn-ver-juego:hover,
+.btn-comprar:hover {
+    background: #d00000;
+}
+
+/* CARRITO VACÍO */
+
+.carrito-vacio {
+    text-align: center;
+    padding: 75px 20px;
+    background: rgba(35, 35, 35, 0.9);
+    border-radius: 12px;
+}
+
+.carrito-vacio i {
+    font-size: 55px;
+    color: #a90000;
+}
+
+.carrito-vacio h2 {
+    margin: 20px 0 10px;
+}
+
+.carrito-vacio p {
+    color: #aaa;
+}
+
+.btn-explorar {
+    display: inline-block;
+    margin-top: 15px;
+    background: #a90000;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+}
+
+/* RESUMEN */
+
+.carrito-resumen {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    min-height: 85px;
+    box-sizing: border-box;
+    padding: 15px max(calc((100% - 1200px) / 2), 25px);
+    display: flex;
+    align-items: center;
+    gap: 45px;
+    background: rgba(25, 25, 25, 0.98);
+    border-top: 1px solid #444;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.resumen-dato {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.resumen-dato span {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.resumen-dato strong {
+    font-size: 16px;
+}
+
+.btn-comprar {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: none;
+    background: #a90000;
+    color: white;
+    padding: 13px 30px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+    .carrito-contenido {
+        padding: 20px 12px;
+    }
+
+    .carrito-header {
+        padding: 17px;
+    }
+
+    .carrito-header h1 {
+        font-size: 21px;
+    }
+
+    .carrito-header p {
+        font-size: 12px;
+    }
+
+    .carrito-contador {
+        font-size: 11px;
+        padding: 7px 9px;
+    }
+
+    .carrito-producto {
+        align-items: flex-start;
+        gap: 13px;
+        padding: 15px;
+    }
+
+    .producto-portada {
+        width: 75px;
+        height: 105px;
+    }
+
+    .producto-detalles h2 {
+        font-size: 16px;
+        padding-right: 15px;
+    }
+
+    .producto-etiquetas {
+        gap: 15px;
+    }
+
+    .producto-acciones {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+    }
+
+    .btn-ver-juego {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .carrito-resumen {
+        padding: 13px 15px;
+        gap: 18px;
+        min-height: 75px;
+    }
+
+    .resumen-dato span {
+        font-size: 11px;
+    }
+
+    .resumen-dato strong {
+        font-size: 13px;
+    }
+
+    .btn-comprar {
+        padding: 12px 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 450px) {
+    .carrito-producto {
+        flex-wrap: wrap;
+    }
+
+    .producto-detalles {
+        flex: 1;
+    }
+
+    .producto-acciones {
+        width: 100%;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+    }
+
+    .producto-cantidad {
+        margin-right: auto;
+    }
+
+    .carrito-header {
+        flex-wrap: wrap;
+    }
+}
