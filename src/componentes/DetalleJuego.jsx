@@ -1,18 +1,21 @@
 import "../styles/DetalleJuego.css";
 import "../styles/Modal.css"
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { obtenerJuegos } from "../api/juegos";
+import { useParams, useNavigate } from "react-router-dom";
+import { obtenerCarrito } from "../api/carrito";
 import FormularioJuego from "./FormularioJuego";
-import { modificarJuego } from "../api/juegos";
+import { obtenerJuegos, modificarJuego, eliminarJuego } from "../api/juegos";
 import { createPortal } from "react-dom";
+import { obtenerBiblioteca } from "../api/biblioteca";
 
 export default function DetalleJuego({ onAgregarCarrito }) {
+    const navigate = useNavigate();
+    const [estaEnCarrito, setEstaEnCarrito] = useState(false);
+    const [agregando, setAgregando] = useState(false);
     const { id } = useParams();
     const [juego, setJuego] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
-
     const [modalAbierto, setModalAbierto] = useState(false);
     const [usuario] = useState(() => {
         try {
@@ -21,9 +24,30 @@ export default function DetalleJuego({ onAgregarCarrito }) {
             return null;
         }
     });
+    const [estaEnBiblioteca, setEstaEnBiblioteca] = useState(false);
     const esAdministrador =
     usuario?.rol === "admin" || usuario?.Rol === "admin";
 
+    useEffect(() => {
+        const verificarBiblioteca = async () => {
+            try {
+                const respuesta = await obtenerBiblioteca();
+                const juegosBiblioteca = respuesta.juegos || [];
+
+                const encontrado = juegosBiblioteca.some(
+                    item => Number(item.idJuego) === Number(id)
+                );
+
+                setEstaEnBiblioteca(encontrado);
+
+            } catch (error) {
+                console.error("Error al verificar la biblioteca:", error);
+                setEstaEnBiblioteca(false);
+            }
+        };
+
+        verificarBiblioteca();
+    }, [id]);
 
     useEffect(() => {
         const cargarJuego = async () => {
@@ -64,7 +88,71 @@ export default function DetalleJuego({ onAgregarCarrito }) {
         cargarJuego();
     }, [id]);
 
+    useEffect(() => {
+        const verificarCarrito = async () => {
+            try {
+                const respuesta = await obtenerCarrito();
 
+                const juegosCarrito = respuesta.juegos || [];
+
+                const encontrado = juegosCarrito.some(
+                    item => Number(item.idJuego) === Number(id)
+                );
+
+                setEstaEnCarrito(encontrado);
+
+            } catch (error) {
+                console.error("Error al verificar el carrito:", error);
+                setEstaEnCarrito(false);
+            }
+        };
+
+        verificarCarrito();
+    }, [id]);
+
+    const borrarJuego = async (idJuego) => {
+        const confirmar = window.confirm(
+            "¿Estás seguro de que querés eliminar este videojuego?"
+        );
+
+        if (!confirmar) return;
+
+        try {
+            await eliminarJuego(idJuego);
+
+            setModalAbierto(false);
+            navigate("/catalogo");
+
+        } catch (error) {
+            console.error("Error al eliminar el juego:", error);
+            alert("No se pudo eliminar el juego.");
+        }
+    };
+    const manejarAgregarCarrito = async () => {
+        if (estaEnBiblioteca || estaEnCarrito) {
+            navigate(estaEnBiblioteca ? "/biblioteca" : "/carrito");
+            return;
+        }
+        
+        if (estaEnCarrito) {
+            navigate("/carrito");
+            return;
+        }
+
+        try {
+            setAgregando(true);
+
+            await onAgregarCarrito?.(juego.idJuego);
+
+            setEstaEnCarrito(true);
+
+        } catch (error) {
+            console.error("Error al agregar al carrito:", error);
+            alert("No se pudo agregar el juego al carrito.");
+        } finally {
+            setAgregando(false);
+        }
+    };
 
     const obtenerRutaImagen = (ruta) => {
         if (!ruta) return null;
@@ -72,24 +160,17 @@ export default function DetalleJuego({ onAgregarCarrito }) {
         if (ruta.startsWith("http")) {
             return ruta;
         }
-
         ruta = ruta.replace(/\\/g, "/");
         ruta = ruta.replace(/^\/+/, "");
-
-        // Si ya contiene uploads/juegos
         if (ruta.startsWith("uploads/juegos/")) {
             return `http://localhost:3000/${ruta}`;
         }
-
-        // Si contiene solamente uploads
         if (ruta.startsWith("uploads/")) {
             return `http://localhost:3000/${ruta.replace(
                 "uploads/",
                 "uploads/juegos/"
             )}`;
         }
-
-        // Si solamente contiene el nombre del archivo
         return `http://localhost:3000/uploads/juegos/${ruta.split("/").pop()}`;
 };
 
@@ -177,12 +258,20 @@ export default function DetalleJuego({ onAgregarCarrito }) {
                             <h2>${juego.Precio}</h2>
                         </div>
 
-                    <button
-                        className="btn-carrito"
-                        onClick={() => onAgregarCarrito?.(juego.idJuego)}
-                    >
-                        <span>+</span> Añadir al carrito
-                    </button>
+                        <button
+                            className={`btn-carrito ${estaEnBiblioteca ? "en-biblioteca" : ""}`}
+                            onClick={manejarAgregarCarrito}
+                            disabled={agregando || estaEnBiblioteca}
+                        >
+                            {estaEnBiblioteca
+                                ? "✓ En biblioteca"
+                                : agregando
+                                    ? "Agregando..."
+                                    : estaEnCarrito
+                                        ? "✓ En el carrito"
+                                        : "+ Añadir al carrito"
+                            }
+                        </button>
                     </div>
 
                 </aside>
@@ -249,12 +338,21 @@ export default function DetalleJuego({ onAgregarCarrito }) {
                 </main>
             </div>
             {modalAbierto && createPortal(
-                <div className="modal-overlay">
-                    <FormularioJuego
-                        juego={juego}
-                        onGuardar={guardarCambios}
-                        onCancelar={() => setModalAbierto(false)}
-                    />
+                <div
+                    className="modal-overlay"
+                    onClick={() => setModalAbierto(false)}
+                >
+                    <div
+                        className="modal-contenido"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <FormularioJuego
+                            juego={juego}
+                            onGuardar={guardarCambios}
+                            onCancelar={() => setModalAbierto(false)}
+                            onEliminar={borrarJuego}
+                        />
+                    </div>
                 </div>,
                 document.body
             )}

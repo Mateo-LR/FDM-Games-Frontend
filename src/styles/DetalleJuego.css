@@ -234,6 +234,22 @@
     font-size: 12px;
 }
 
+.btn-carrito.en-carrito {
+    background: #353535;
+    border: 1px solid #777;
+}
+
+.btn-carrito.en-carrito:hover {
+    background: #505050;
+}
+
+.btn-carrito.en-biblioteca {
+    background-color: #286b45;
+    border: 1px solid #3c9963;
+    cursor: default;
+    opacity: 1;
+}
+
 @media (max-width: 900px) {
     .contenido-juego {
         grid-template-columns: 250px minmax(0, 1fr);

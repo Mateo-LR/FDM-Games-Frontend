@@ -1,6 +1,6 @@
 import { useNavigate, Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { obtenerCarrito, cambiarCantidadCarrito, eliminarDelCarrito, comprarCarrito } from "../api/carrito";
+import { obtenerCarrito, eliminarDelCarrito, comprarCarrito } from "../api/carrito";
 import "../styles/Carrito.css";
 
 const obtenerRutaImagen = (ruta) => {
@@ -47,7 +47,15 @@ export default function Carrito() {
 
             const respuesta = await obtenerCarrito();
 
-            setJuegos(respuesta.juegos || []);
+            const juegosUnicos = [
+                ...new Map(
+                    (respuesta.juegos || []).map(juego => [
+                        Number(juego.idJuego),
+                        juego
+                    ])
+                ).values()
+            ];
+            setJuegos(juegosUnicos);
 
         } catch (error) {
             console.error("Error al cargar el carrito:", error);
@@ -80,61 +88,30 @@ export default function Carrito() {
         }
     };
 
-    const cambiarCantidad = async (idJuego, cantidad) => {
-        try {
-            await cambiarCantidadCarrito(idJuego, cantidad);
-            await cargarCarrito();
-
-        } catch (error) {
-            console.error("Error al cambiar cantidad:", error);
-
-            alert(
-                error.response?.data?.mensaje ||
-                "No se pudo modificar la cantidad."
-            );
-        }
-    };
-
     const comprar = async () => {
         if (juegos.length === 0 || procesando) return;
 
         try {
             setProcesando(true);
-
             await comprarCarrito();
-
             alert("¡Compra realizada correctamente!");
-
             navigate("/biblioteca");
-
         } catch (error) {
             console.error("Error al comprar:", error);
-
             alert(
                 error.response?.data?.mensaje ||
                 "No se pudo completar la compra."
             );
-
         } finally {
             setProcesando(false);
         }
     };
 
-    const cantidadTotal = useMemo(
-        () => juegos.reduce(
-            (total, juego) => total + Number(juego.cantidad || 1),
-            0
-        ),
-        [juegos]
-    );
-
     const precioTotal = useMemo(
         () => juegos.reduce(
             (total, juego) =>
                 total +
-                Number(juego.Precio || 0) *
-                Number(juego.cantidad || 1),
-            0
+                Number(juego.Precio || 0), 0
         ),
         [juegos]
     );
@@ -168,9 +145,6 @@ export default function Carrito() {
                         <p>Acá irán todos los juegos que desees comprar.</p>
                     </div>
 
-                    <span className="carrito-contador">
-                        {cantidadTotal} {cantidadTotal === 1 ? "juego" : "juegos"}
-                    </span>
 
                 </header>
 
@@ -260,40 +234,6 @@ export default function Carrito() {
                                         <i className="fa-solid fa-xmark"></i>
                                     </button>
 
-                                    <div className="producto-cantidad">
-
-                                        <button
-                                            onClick={() =>
-                                                cambiarCantidad(
-                                                    juego.idJuego,
-                                                    Math.max(
-                                                        1,
-                                                        Number(juego.cantidad || 1) - 1
-                                                    )
-                                                )
-                                            }
-                                            disabled={Number(juego.cantidad || 1) <= 1}
-                                        >
-                                            -
-                                        </button>
-
-                                        <span>
-                                            {Number(juego.cantidad || 1)}
-                                        </span>
-
-                                        <button
-                                            onClick={() =>
-                                                cambiarCantidad(
-                                                    juego.idJuego,
-                                                    Number(juego.cantidad || 1) + 1
-                                                )
-                                            }
-                                        >
-                                            +
-                                        </button>
-
-                                    </div>
-
                                     <Link
                                         to={`/detallejuego/${juego.idJuego}`}
                                         className="btn-ver-juego"
@@ -320,10 +260,10 @@ export default function Carrito() {
                             <strong>{formatearPrecio(precioTotal)}</strong>
                         </div>
 
-                        <div className="resumen-dato">
-                            <span>Cantidad</span>
-                            <strong>{cantidadTotal}</strong>
-                        </div>
+                        <Link to="/catalogo" className="btn-volver-catalogo">
+                            <i className="fa-solid fa-arrow-left"></i>
+                            Volver al catálogo
+                        </Link>
 
                         <button
                             className="btn-comprar"

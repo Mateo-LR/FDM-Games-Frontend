@@ -1,13 +1,10 @@
 import { useEffect, useState } from "react";
 import "../styles/FormularioJuego.css";
+import "../styles/Modal.css"
 import { obtenerCategorias } from "../api/categorias";
 
-export default function FormularioJuego({
-    juego,
-    onGuardar,
-    onCancelar,
-    onEliminar
-}){
+
+export default function FormularioJuego({juego, onGuardar, onCancelar,onEliminar}){
 
     const [formulario, setFormulario] = useState({
         titulo: "",
@@ -19,7 +16,6 @@ export default function FormularioJuego({
         portada: "",
         banner: ""
     });
-
     const [nuevoTipo, setNuevoTipo] = useState("");
     const [archivoPortada, setArchivoPortada] = useState(null);
     const [archivoBanner, setArchivoBanner] = useState(null);
@@ -174,12 +170,6 @@ export default function FormularioJuego({
         onGuardar(datos);
     };
 
-    const manejarEliminar = () => {
-        if (onEliminar && juego) {
-            onEliminar(juego.idJuego);
-        }
-    };
-
     const obtenerRutaImagen = (ruta) => {
     if (!ruta) return "";
 
@@ -192,203 +182,206 @@ export default function FormularioJuego({
 
     return (
         <div className="formulario-juego">
-
+            
             <form onSubmit={manejarSubmit}>
-                <h2>
-                    {juego ? "Editar Juego" : "Crear Juego"}
-                </h2>
-                <div className="campo-formulario">
-                    <label>Título</label>
+                <div className="contenido-formulario">
 
-                    <input
-                        type="text"
-                        name="titulo"
-                        placeholder="Nombre del videojuego"
-                        value={formulario.titulo}
-                        onChange={manejarCambio}
-                        required
-                    />
-                </div>
-                <div className="campo-formulario">
-                    <label>Descripción</label>
-
-                    <textarea
-                        name="descripcion"
-                        placeholder="Descripción del videojuego"
-                        value={formulario.descripcion}
-                        onChange={manejarCambio}
-                    />
-                </div>
-                <div className="fila-formulario">
-
+                    <h2>
+                        {juego ? "Editar Juego" : "Crear Juego"}
+                    </h2>
                     <div className="campo-formulario">
-                        <label>Precio</label>
-                        <input
-                            type="number"
-                            name="precio"
-                            min="0"
-                            placeholder="Precio"
-                            value={formulario.precio}
-                            onChange={manejarCambio}
-                            required
-                        />
-                    </div>
+                            <label>Título</label>
 
+                            <input
+                                type="text"
+                                name="titulo"
+                                placeholder="Nombre del videojuego"
+                                value={formulario.titulo}
+                                onChange={manejarCambio}
+                                required
+                            />
+                    </div>
                     <div className="campo-formulario">
-                        <label>Saga</label>
-                        <input
-                            type="text"
-                            name="saga"
-                            placeholder="Saga"
-                            value={formulario.saga}
-                            onChange={manejarCambio}
-                        />
+                            <label>Descripción</label>
+
+                            <textarea
+                                name="descripcion"
+                                placeholder="Descripción del videojuego"
+                                value={formulario.descripcion}
+                                onChange={manejarCambio}
+                            />
                     </div>
+                    <div className="fila-formulario">
 
-                </div>
-                <div className="campo-formulario">
-                    <label>Categorías</label>
-
-                    <div className="lista-categorias">
-                        {categoriasDisponibles.map((categoria) => (
-                            <label
-                                className="categoria-opcion"
-                                key={categoria.idCategoria}
-                            >
+                            <div className="campo-formulario">
+                                <label>Precio</label>
                                 <input
-                                    type="checkbox"
-                                    checked={formulario.categorias.includes(
-                                        Number(categoria.idCategoria)
-                                    )}
-                                    onChange={(e) => {
-                                        const id = Number(categoria.idCategoria);
-
-                                        setFormulario(prev => ({
-                                            ...prev,
-                                            categorias: e.target.checked
-                                                ? [...prev.categorias, id]
-                                                : prev.categorias.filter(
-                                                    categoriaId => categoriaId !== id
-                                                )
-                                        }));
-                                    }}
+                                    type="number"
+                                    name="precio"
+                                    min="0"
+                                    placeholder="Precio"
+                                    value={formulario.precio}
+                                    onChange={manejarCambio}
+                                    required
                                 />
+                            </div>
 
-                                {categoria.Nombre}
-                            </label>
-                        ))}
+                            <div className="campo-formulario">
+                                <label>Saga</label>
+                                <input
+                                    type="text"
+                                    name="saga"
+                                    placeholder="Saga"
+                                    value={formulario.saga}
+                                    onChange={manejarCambio}
+                                />
+                            </div>
+
                     </div>
-                </div>
-                <div className="campo-formulario">
-                    <label>Tipo</label>
+                    <div className="campo-formulario">
+                            <label>Categorías</label>
 
-                    <div className="etiquetas">
+                            <div className="lista-categorias">
+                                {categoriasDisponibles.map((categoria) => (
+                                    <label
+                                        className="categoria-opcion"
+                                        key={categoria.idCategoria}
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={formulario.categorias.includes(
+                                                Number(categoria.idCategoria)
+                                            )}
+                                            onChange={(e) => {
+                                                const id = Number(categoria.idCategoria);
 
-                        {formulario.tipos.map((tipo) => (
-                            <span className="etiqueta" key={tipo}>
-                                {tipo}
+                                                setFormulario(prev => ({
+                                                    ...prev,
+                                                    categorias: e.target.checked
+                                                        ? [...prev.categorias, id]
+                                                        : prev.categorias.filter(
+                                                            categoriaId => categoriaId !== id
+                                                        )
+                                                }));
+                                            }}
+                                        />
+
+                                        {categoria.Nombre}
+                                    </label>
+                                ))}
+                            </div>
+                    </div>
+                    <div className="campo-formulario">
+                            <label>Tipo</label>
+
+                            <div className="etiquetas">
+
+                                {formulario.tipos.map((tipo) => (
+                                    <span className="etiqueta" key={tipo}>
+                                        {tipo}
+
+                                        <button
+                                            type="button"
+                                            onClick={() => eliminarTipo(tipo)}
+                                        >
+                                            ×
+                                        </button>
+                                    </span>
+                                ))}
+
+                                <input
+                                    className="input-etiqueta"
+                                    value={nuevoTipo}
+                                    onChange={(e) => setNuevoTipo(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") {
+                                            e.preventDefault();
+                                            agregarTipo();
+                                        }
+                                    }}
+                                    placeholder="Nuevo tipo"
+                                />
 
                                 <button
                                     type="button"
-                                    onClick={() => eliminarTipo(tipo)}
+                                    className="btn-agregar"
+                                    onClick={agregarTipo}
                                 >
-                                    ×
+                                    +
                                 </button>
-                            </span>
-                        ))}
 
-                        <input
-                            className="input-etiqueta"
-                            value={nuevoTipo}
-                            onChange={(e) => setNuevoTipo(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    e.preventDefault();
-                                    agregarTipo();
-                                }
-                            }}
-                            placeholder="Nuevo tipo"
-                        />
-
-                        <button
-                            type="button"
-                            className="btn-agregar"
-                            onClick={agregarTipo}
-                        >
-                            +
-                        </button>
-
+                            </div>
                     </div>
-                </div>
-                <div className="campo-formulario">
-                    <label>Portada</label>
+                    <div className="campo-formulario">
+                            <label>Portada</label>
 
-                    <div className="archivo-contenedor">
+                            <div className="archivo-contenedor">
 
-                        <div className="preview-portada">
-                            {previewPortada ? (
-                                <img
-                                    src={obtenerRutaImagen(previewPortada)}
-                                    alt="Vista previa de portada"
+                                <div className="preview-portada">
+                                    {previewPortada ? (
+                                        <img
+                                            src={obtenerRutaImagen(previewPortada)}
+                                            alt="Vista previa de portada"
+                                        />
+                                    ) : (
+                                        <span>Sin imagen</span>
+                                    )}
+                                </div>
+
+                                <label className="btn-archivo">
+                                    Subir archivo
+
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={manejarPortada}
+                                        hidden
+                                    />
+                                </label>
+
+                            </div>
+                    </div>
+                    <div className="campo-formulario">
+                            <label>Banner <span className="obligatorio">*</span></label>
+
+                            <div className="preview-banner">
+                                {previewBanner ? (
+                                    <img
+                                        src={obtenerRutaImagen(previewBanner)}
+                                        alt="Vista previa de banner"
+                                    />
+                                ) : (
+                                    <span>Sin imagen</span>
+                                )}
+                            </div>
+
+                            <label className="btn-archivo">
+                                Subir archivo
+
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={manejarBanner}
+                                    hidden
                                 />
-                            ) : (
-                                <span>Sin imagen</span>
-                            )}
-                        </div>
-
-                        <label className="btn-archivo">
-                            Subir archivo
-
-                            <input
-                                type="file"
-                                accept="image/*"
-                                onChange={manejarPortada}
-                                hidden
-                            />
-                        </label>
-
-                    </div>
-                </div>
-                <div className="campo-formulario">
-                    <label>Banner <span className="obligatorio">*</span></label>
-
-                    <div className="preview-banner">
-                        {previewBanner ? (
-                            <img
-                                src={obtenerRutaImagen(previewBanner)}
-                                alt="Vista previa de banner"
-                            />
-                        ) : (
-                            <span>Sin imagen</span>
-                        )}
+                            </label>
                     </div>
 
-                    <label className="btn-archivo">
-                        Subir archivo
-
-                        <input
-                            type="file"
-                            accept="image/*"
-                            onChange={manejarBanner}
-                            hidden
-                        />
-                    </label>
                 </div>
+
 
                 <div className="botones-formulario">
-
-                    {juego && (
+                    {juego && typeof onEliminar === "function" && (
                         <button
                             type="button"
                             className="btn-eliminar"
-                            onClick={manejarEliminar}
+                            onClick={() => onEliminar(juego.idJuego)}
                         >
                             Eliminar juego
                         </button>
                     )}
 
                     <div className="acciones-formulario">
-
                         <button
                             type="button"
                             className="btn-cancelar"
@@ -397,18 +390,14 @@ export default function FormularioJuego({
                             Cancelar
                         </button>
 
-                        <button
-                            type="submit"
-                            className="btn-guardar"
-                        >
+                        <button type="submit" className="btn-guardar">
                             {juego ? "Guardar Cambios" : "Crear Juego"}
                         </button>
-
                     </div>
-
                 </div>
 
             </form>
+
 
         </div>
     );

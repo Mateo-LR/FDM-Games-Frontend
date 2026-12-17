@@ -58,7 +58,7 @@ export default function Catalogo() {
         }
     };
 
-    async function borrarJuego (id){
+    const borrarJuego = async (id) => {
         const confirmar = window.confirm(
             "¿Estás seguro de que querés eliminar este videojuego?"
         );
@@ -70,8 +70,10 @@ export default function Catalogo() {
 
             cerrarModal();
             await cargarJuegos();
+
         } catch (error) {
             console.error("Error al eliminar el juego:", error);
+            alert("No se pudo eliminar el juego.");
         }
     };
 
