@@ -32,7 +32,6 @@ const mostrarDatos = (datos) => {
 };
 
 export default function Carrito() {
-
     const [juegos, setJuegos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");

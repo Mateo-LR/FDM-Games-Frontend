@@ -1,10 +1,5 @@
-
 import { useEffect, useState } from "react";
-import {
-    obtenerBiblioteca,
-    modificarFavorito
-} from "../api/biblioteca";
-
+import { obtenerBiblioteca, modificarFavorito, eliminarJuegoBiblioteca } from "../api/biblioteca";
 import "../styles/Biblioteca.css";
 
 const obtenerRutaImagen = (ruta) => {
@@ -89,6 +84,30 @@ export default function Biblioteca() {
         );
     }
 
+    const eliminarDeBiblioteca = async (idJuego) => {
+        const confirmar = window.confirm(
+            "¿Querés eliminar este juego de tu biblioteca?"
+        );
+
+        if (!confirmar) return;
+
+        try {
+            await eliminarJuegoBiblioteca(idJuego);
+
+            setJuegos(anterior =>
+                anterior.filter(juego => juego.idJuego !== idJuego)
+            );
+
+        } catch (error) {
+            console.error("Error al eliminar el juego:", error);
+
+            alert(
+                error.response?.data?.mensaje ||
+                "No se pudo eliminar el juego de tu biblioteca"
+            );
+        }
+    };
+    
     return (
         <main className="biblioteca">
 
@@ -166,7 +185,14 @@ export default function Biblioteca() {
                             >
 
                                 <div className="juego-portada">
-
+                                    <button
+                                        className="boton-eliminar-biblioteca"
+                                        onClick={() => eliminarDeBiblioteca(juego.idJuego)}
+                                        title="Eliminar de mi biblioteca"
+                                    >
+                                        ✕
+                                    </button>
+                                    
                                     <img
                                         src={obtenerRutaImagen(juego.Portada)}
                                         alt={juego.Titulo}

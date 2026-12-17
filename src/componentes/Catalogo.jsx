@@ -1,7 +1,7 @@
 import "../styles/Catalogo.css";
 import "../styles/Modal.css";
 import { Link } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import FormularioJuego from "./FormularioJuego"
 import {obtenerJuegos, crearJuego, eliminarJuego, modificarJuego} from "../api/juegos"
 
@@ -11,6 +11,15 @@ export default function Catalogo() {
     const [modalAbierto, setModalAbierto] = useState(false);
     const [juegoSeleccionado, setJuegoSeleccionado] = useState(null);
 
+    const carruselRef = useRef(null);
+    const moverCarrusel = (direccion) => {
+        if (!carruselRef.current) return;
+
+        carruselRef.current.scrollBy({
+            left: direccion * 300,
+            behavior: "smooth"
+        });
+    };
     const cargarJuegos = async () => {
         try {
             const datos = await obtenerJuegos();
@@ -147,13 +156,22 @@ export default function Catalogo() {
                 </div>
 
                 <div className="cont-juegos">
-                    <span className="flecha">‹</span>
 
-                    <div className="cont-zombis">
+                    <button
+                        className="flecha flecha-izquierda"
+                        onClick={() => moverCarrusel(-1)}
+                        aria-label="Ver juegos anteriores"
+                    >
+                        ‹
+                    </button>
+
+                    <div className="cont-zombis" ref={carruselRef}>
 
                         {juegos.map((juego) => (
                             <div className="juego" key={juego.idJuego}>
+
                                 <div className="portada">
+
                                     <Link to={`/detallejuego/${juego.idJuego}`}>
                                         {juego.Portada ? (
                                             <img
@@ -165,7 +183,10 @@ export default function Catalogo() {
                                         )}
                                     </Link>
 
-                                    <span className="precio">${juego.Precio}</span>
+                                    <span className="precio">
+                                        ${juego.Precio}
+                                    </span>
+
                                 </div>
 
                                 <Link
@@ -176,16 +197,24 @@ export default function Catalogo() {
                                 </Link>
 
                                 {esAdministrador && (
-                                    <button onClick={() => abrirEditar(juego)}>
+                                    <button className="btn-editar-j" onClick={() => abrirEditar(juego)}>
                                         Editar
                                     </button>
                                 )}
+
                             </div>
                         ))}
 
                     </div>
 
-                    <span className="flecha">›</span>
+                    <button
+                        className="flecha flecha-derecha"
+                        onClick={() => moverCarrusel(1)}
+                        aria-label="Ver juegos siguientes"
+                    >
+                        ›
+                    </button>
+
                 </div>
 
             </section>

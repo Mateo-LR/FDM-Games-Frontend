@@ -22,3 +22,11 @@ export async function modificarFavorito(idJuego, favorito) {
 
     return respuesta.data;
 }
+
+export async function eliminarJuegoBiblioteca(idJuego) {
+    const respuesta = await api.delete(
+        `/api/biblioteca/${idJuego}`
+    );
+
+    return respuesta.data;
+}

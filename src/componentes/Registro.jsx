@@ -20,7 +20,6 @@ export default function Registro() {
                 'Error al registrar:',
                 error.response?.data || error.message
             );
-
             alert(
                 error.response?.data?.mensaje ||
                 'No se pudo registrar el usuario'

@@ -19,7 +19,6 @@ export async function iniciarSesion(identificador, pass) {
     return respuesta.data;
 }
 
-
 export async function modificarPerfil(nombre, email) {
     const respuesta = await api.put('/api/auth/perfil', {
         nombre,
