@@ -1,25 +1,92 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/PerfilUsuario.css";
 import user from "../assets/iconos/icono-user.svg";
-import { useNavigate } from "react-router-dom";
+import { modificarPerfil } from "../api/auth";
 
 export default function PerfilUsuario() {
 
     const navigate = useNavigate();
 
-    // Recuperar los datos del usuario
-    const usuario = JSON.parse(
-        localStorage.getItem("usuario") || "{}"
-    );
+    const [usuario, setUsuario] = useState(() => {
+        return JSON.parse(localStorage.getItem("usuario") || "{}");
+    });
 
-    // Cerrar sesión
+    const [modalAbierto, setModalAbierto] = useState(false);
+    const [nombre, setNombre] = useState(usuario.nombre || "");
+    const [email, setEmail] = useState(usuario.email || "");
+    const [cargando, setCargando] = useState(false);
+    const [mensaje, setMensaje] = useState("");
+    const [error, setError] = useState("");
+
+    function abrirModal() {
+        setNombre(usuario.nombre || "");
+        setEmail(usuario.email || "");
+        setMensaje("");
+        setError("");
+        setModalAbierto(true);
+    }
+
+    function cerrarModal() {
+        if (cargando) return;
+
+        setModalAbierto(false);
+        setMensaje("");
+        setError("");
+    }
+
+    async function guardarCambios(e) {
+        e.preventDefault();
+
+        setMensaje("");
+        setError("");
+
+        if (!nombre.trim() || !email.trim()) {
+            setError("Completá todos los campos");
+            return;
+        }
+
+        try {
+            setCargando(true);
+
+            const respuesta = await modificarPerfil(
+                nombre.trim(),
+                email.trim()
+            );
+
+            const usuarioActualizado = {
+                ...usuario,
+                ...respuesta.usuario
+            };
+
+            setUsuario(usuarioActualizado);
+
+            localStorage.setItem(
+                "usuario",
+                JSON.stringify(usuarioActualizado)
+            );
+
+            window.dispatchEvent(new Event("authChange"));
+
+            setModalAbierto(false);
+
+        } catch (error) {
+            console.error("Error al modificar perfil:", error);
+
+            setError(
+                error.response?.data?.mensaje ||
+                "No se pudo actualizar el perfil"
+            );
+        } finally {
+            setCargando(false);
+        }
+    }
+
     function cerrarSesion() {
         localStorage.removeItem("token");
         localStorage.removeItem("usuario");
 
-        // Actualizar el Nav
         window.dispatchEvent(new Event("authChange"));
-
-        // Volver al catálogo
         navigate("/catalogo");
     }
 
@@ -68,7 +135,7 @@ export default function PerfilUsuario() {
 
                     <div className="opciones-usuario">
 
-                        <button>
+                        <button onClick={abrirModal}>
                             Modificar perfil
                         </button>
 
@@ -92,14 +159,8 @@ export default function PerfilUsuario() {
 
                         {juegosComprados.map((juego, index) => (
                             <div className="tarjeta-perfil" key={index}>
-
-                                <img
-                                    src={juego.imagen}
-                                    alt={juego.nombre}
-                                />
-
+                                <img src={juego.imagen} alt={juego.nombre} />
                                 <p>{juego.nombre}</p>
-
                             </div>
                         ))}
 
@@ -115,16 +176,9 @@ export default function PerfilUsuario() {
 
                         {juegosJugados.map((juego, index) => (
                             <div className="tarjeta-perfil" key={index}>
-
-                                <img
-                                    src={juego.imagen}
-                                    alt={juego.nombre}
-                                />
-
+                                <img src={juego.imagen} alt={juego.nombre} />
                                 <p>{juego.nombre}</p>
-
                                 <span>{juego.tiempo}</span>
-
                             </div>
                         ))}
 
@@ -133,6 +187,83 @@ export default function PerfilUsuario() {
                 </section>
 
             </div>
+
+            {modalAbierto && (
+                <div
+                    className="modal-perfil-overlay"
+                    onClick={cerrarModal}
+                >
+                    <div
+                        className="modal-perfil"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+
+                        <h2>Modificar perfil</h2>
+
+                        <form onSubmit={guardarCambios}>
+
+                            <div className="campo-perfil">
+                                <label htmlFor="nombrePerfil">
+                                    Nombre de usuario
+                                </label>
+
+                                <input
+                                    id="nombrePerfil"
+                                    type="text"
+                                    value={nombre}
+                                    onChange={(e) => setNombre(e.target.value)}
+                                    maxLength={50}
+                                    required
+                                />
+                            </div>
+
+                            <div className="campo-perfil">
+                                <label htmlFor="emailPerfil">
+                                    Correo electrónico
+                                </label>
+
+                                <input
+                                    id="emailPerfil"
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    maxLength={100}
+                                    required
+                                />
+                            </div>
+
+                            {error && (
+                                <p className="mensaje-error-perfil">
+                                    {error}
+                                </p>
+                            )}
+
+                            <div className="acciones-perfil">
+
+                                <button
+                                    type="button"
+                                    className="btn-cancelar-perfil"
+                                    onClick={cerrarModal}
+                                    disabled={cargando}
+                                >
+                                    Cancelar
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    className="btn-guardar-perfil"
+                                    disabled={cargando}
+                                >
+                                    {cargando ? "Guardando..." : "Guardar cambios"}
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            )}
 
         </div>
     );

@@ -224,3 +224,211 @@
         justify-content: flex-start;
     }
 }
+
+
+/* MODAL MODIFICAR PERFIL */
+
+.modal-perfil-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.modal-perfil {
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    box-sizing: border-box;
+    background-color: #151515;
+    border: 1px solid #b40000;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(180, 0, 0, 0.25);
+}
+
+.modal-perfil h2 {
+    margin: 0 0 22px;
+    color: white;
+    font-size: 20px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.campo-perfil {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 17px;
+}
+
+.campo-perfil label {
+    color: #ccc;
+    font-size: 12px;
+}
+
+.campo-perfil input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    color: white;
+    background-color: #252525;
+    border: 1px solid #444;
+    border-radius: 5px;
+    outline: none;
+    font-size: 13px;
+}
+
+.campo-perfil input:focus {
+    border-color: #b40000;
+}
+
+.acciones-perfil {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.acciones-perfil button {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.btn-cancelar-perfil {
+    background-color: #444;
+}
+
+.btn-cancelar-perfil:hover {
+    background-color: #555;
+}
+
+.btn-guardar-perfil {
+    background-color: #950d08;
+}
+
+.btn-guardar-perfil:hover {
+    background-color: #c21b12;
+}
+
+.acciones-perfil button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.mensaje-error-perfil {
+    margin: 5px 0;
+    color: #ff5555;
+    font-size: 12px;
+}
+
+.modal-perfil-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.modal-perfil {
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    box-sizing: border-box;
+    background-color: #151515;
+    border: 1px solid #b40000;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(180, 0, 0, 0.25);
+}
+
+.modal-perfil h2 {
+    margin: 0 0 22px;
+    color: white;
+    font-size: 20px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.campo-perfil {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 17px;
+}
+
+.campo-perfil label {
+    color: #ccc;
+    font-size: 12px;
+}
+
+.campo-perfil input {
+    width: 100%;
+    padding: 10px;
+    box-sizing: border-box;
+    color: white;
+    background-color: #252525;
+    border: 1px solid #444;
+    border-radius: 5px;
+    outline: none;
+    font-size: 13px;
+}
+
+.campo-perfil input:focus {
+    border-color: #b40000;
+}
+
+.acciones-perfil {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.acciones-perfil button {
+    padding: 9px 13px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.btn-cancelar-perfil {
+    background-color: #444;
+}
+
+.btn-cancelar-perfil:hover {
+    background-color: #555;
+}
+
+.btn-guardar-perfil {
+    background-color: #950d08;
+}
+
+.btn-guardar-perfil:hover {
+    background-color: #c21b12;
+}
+
+.acciones-perfil button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.mensaje-error-perfil {
+    margin: 5px 0;
+    color: #ff5555;
+    font-size: 12px;
+}
+
