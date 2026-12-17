@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-
 import "../styles/Nav.css";
 import Logo from "../assets/Logo-fdm.png";
 import { Link } from "react-router-dom";

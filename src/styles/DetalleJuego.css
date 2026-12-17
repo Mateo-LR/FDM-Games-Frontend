@@ -1,206 +1,279 @@
 .detalle-juego {
     width: 100%;
-    min-height: 100vh;
-    padding: 20px;
+    min-height: 80vh;
+    padding: 45px 5%;
     box-sizing: border-box;
+    background: #1b0606;
     color: white;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
 }
 
 .contenido-juego {
-    width: 100%;
+    max-width: 1450px;
+    margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.15fr 0.95fr;
-    gap: 12px;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 35px;
+    align-items: start;
 }
 
 .imagenes-juego {
-    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 20px;
 }
 
 .portada-principal {
     width: 100%;
-    height: 305px;
+    aspect-ratio: 2 / 3;
     overflow: hidden;
+        position: relative;
+    border-radius: 12px;
+    background: #191d26;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
+
+.btn-editar-portada {
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+
+    width: 55px;
+    height: 55px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #172fc2;
+    color: white;
+
+    border: none;
+    border-radius: 14px;
+
+    cursor: pointer;
+    z-index: 2;
+
+    transition: 0.25s ease;
+}
+
+.btn-editar-portada svg {
+    width: 30px;
+    height: 30px;
+}
+
+.btn-editar-portada:hover {
+    background: #2949ed;
+    transform: scale(1.08);
+}
+
 
 .portada-principal img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
 }
 
-.miniaturas {
+.portada-principal:hover img {
+    transform: scale(1.04);
+}
+
+.sin-imagen {
+    height: 100%;
     display: flex;
-    gap: 7px;
-    width: 100%;
-    height: 38px;
+    align-items: center;
+    justify-content: center;
+    color: #aaa;
 }
 
-.miniaturas img {
-    width: 28%;
+.compra-juego {
+    background: #191d26;
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid #303541;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.precio-juego span {
+    color: #a0a5b1;
+    font-size: 14px;
+}
+
+.precio-juego h2 {
+    margin: 5px 0 0;
+    font-size: 30px;
+}
+
+.btn-carrito {
+    background: #d92332;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.btn-carrito:hover {
+    background: #f13b49;
+    transform: translateY(-2px);
+}
+
+.info-juego {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.banner-juego {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #191d26;
+}
+
+.banner-juego img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.compra-juego {
+.banner-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 30px;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    justify-content: flex-end;
+    background: linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.9),
+        rgba(0, 0, 0, 0.05)
+    );
 }
 
-.compra-juego h3 {
-    font-size: 13px;
-    font-weight: 400;
-    margin: 3px 0;
+.banner-overlay h1 {
+    margin: 8px 0 0;
+    font-size: clamp(28px, 3vw, 42px);
+    text-transform: capitalize;
 }
 
-.btn-carrito {
-    background-color: #080808;
-    color: white;
-    border: 1px solid #333;
-    border-radius: 4px;
-    padding: 5px 8px;
+.etiqueta-juego {
+    color: #ff4b57;
     font-size: 12px;
-    cursor: pointer;
+    font-weight: bold;
+    letter-spacing: 2px;
 }
 
-.info-juego {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+.descripcion-juego,
+.caracteristicas {
+    background: #191d26;
+    padding: 25px;
+    border: 1px solid #303541;
+    border-radius: 12px;
 }
 
-.banner-juego {
-    width: 100%;
-    height: 47px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background: rgba(0, 0, 0, 0.7);
-}
-
-.banner-juego img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-.descripcion-juego {
-    width: 100%;
-    min-height: 245px;
-    padding: 12px;
-    box-sizing: border-box;
-    background:
-        linear-gradient(
-            rgba(0, 0, 0, 0.45),
-            rgba(0, 0, 0, 0.8)
-        ),
-        url("../assets/fondo-dying.jpg");
-
-    background-size: cover;
-    background-position: center;
+.descripcion-juego h2,
+.caracteristicas h2 {
+    margin: 0 0 15px;
+    font-size: 21px;
 }
 
 .descripcion-juego p {
-    color: #e2e2e2;
-    font-size: 11px;
-    line-height: 1.35;
     margin: 0;
+    color: #c2c5ce;
+    font-size: 15px;
+    line-height: 1.8;
 }
 
-.caracteristicas {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    margin-top: 5px;
+.caracteristicas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
 }
 
 .caracteristica {
+    background: #222733;
+    padding: 18px;
+    border-radius: 8px;
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 7px;
-    font-size: 12px;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.caracteristica > span {
+    color: #a0a5b1;
+    font-size: 13px;
+}
+
+.caracteristica strong {
+    font-size: 15px;
 }
 
 .etiquetas {
     display: flex;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: 7px;
 }
 
 .etiquetas span {
-    background-color: #92180e;
-    padding: 5px 12px;
-    border-radius: 7px;
-    font-size: 11px;
-}
-
-.etiquetas .etiqueta-secundaria {
-    font-size: 9px;
-}
-
-.nombre-saga {
-    background: #252525;
-    padding: 4px 8px;
-    border-radius: 4px;
-}
-
-.complementos {
-    width: 100%;
-    margin-top: 15px;
-}
-
-.complementos-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
-.complementos-header h3 {
-    font-size: 12px;
-    font-weight: 400;
-    margin: 0;
-}
-
-.complementos-header a {
+    background: #343b49;
     color: white;
-    text-decoration: none;
-    font-size: 11px;
+    border-radius: 5px;
+    padding: 6px 10px;
+    font-size: 12px;
 }
 
+@media (max-width: 900px) {
+    .contenido-juego {
+        grid-template-columns: 250px minmax(0, 1fr);
+        gap: 20px;
+    }
 
-.lista-complementos {
-    display: flex;
-    gap: 12px;
+    .caracteristicas-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .banner-juego {
+        height: 220px;
+    }
 }
 
-.complemento {
-    width: 75px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-}
+@media (max-width: 650px) {
+    .detalle-juego {
+        padding: 25px 5%;
+    }
 
-.complemento img {
-    width: 65px;
-    height: 95px;
-    object-fit: cover;
-}
+    .contenido-juego {
+        grid-template-columns: 1fr;
+    }
 
-.complemento p {
-    color: #ddd;
-    font-size: 10px;
-    line-height: 1.3;
-    margin-top: 5px;
+    .imagenes-juego {
+        max-width: 320px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .banner-juego {
+        height: 190px;
+    }
+
+    .banner-overlay {
+        padding: 20px;
+    }
+
+    .descripcion-juego,
+    .caracteristicas {
+        padding: 18px;
+    }
 }

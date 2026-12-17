@@ -211,6 +211,16 @@
     filter: brightness(1.15);
 }
 
+.mensaje-error {
+    color: #ff4d4f;
+    font-size: 0.85rem;
+    margin-top: 6px;
+}
+
+.obligatorio {
+    color: #ff4d4f;
+}
+
 @media (max-width: 420px) {
     .fila-formulario {
         gap: 12px;

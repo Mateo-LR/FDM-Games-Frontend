@@ -1,121 +1,261 @@
-
 import "../styles/DetalleJuego.css";
+import "../styles/Modal.css"
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { obtenerJuegos } from "../api/juegos";
+import FormularioJuego from "./FormularioJuego";
+import { modificarJuego } from "../api/juegos";
+import { createPortal } from "react-dom";
 
 export default function DetalleJuego() {
+    const { id } = useParams();
+    const [juego, setJuego] = useState(null);
+    const [cargando, setCargando] = useState(true);
+    const [error, setError] = useState("");
+
+    const [modalAbierto, setModalAbierto] = useState(false);
+    const [usuario] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem("usuario")) || null;
+        } catch {
+            return null;
+        }
+    });
+    const esAdministrador =
+    usuario?.rol === "admin" || usuario?.Rol === "admin";
+
+
+    useEffect(() => {
+        const cargarJuego = async () => {
+            try {
+                setCargando(true);
+                setError("");
+
+                const respuesta = await obtenerJuegos();
+
+                const listaJuegos = Array.isArray(respuesta?.juegos?.juegos)
+                    ? respuesta.juegos.juegos
+                    : Array.isArray(respuesta?.juegos)
+                    ? respuesta.juegos
+                    : Array.isArray(respuesta)
+                    ? respuesta
+                    : [];
+
+                const encontrado = listaJuegos.find(
+                    (j) => String(j.idJuego) === String(id)
+                );
+
+                if (!encontrado) {
+                    setError("No se encontró el videojuego.");
+                    setJuego(null);
+                    return;
+                }
+
+                setJuego(encontrado);
+
+            } catch (error) {
+                console.error("Error al cargar el videojuego:", error);
+                setError("No se pudo cargar la información del videojuego.");
+            } finally {
+                setCargando(false);
+            }
+        };
+
+        cargarJuego();
+    }, [id]);
+
+
+
+    const obtenerRutaImagen = (ruta) => {
+        if (!ruta) return null;
+
+        if (ruta.startsWith("http")) {
+            return ruta;
+        }
+
+        ruta = ruta.replace(/\\/g, "/");
+        ruta = ruta.replace(/^\/+/, "");
+
+        // Si ya contiene uploads/juegos
+        if (ruta.startsWith("uploads/juegos/")) {
+            return `http://localhost:3000/${ruta}`;
+        }
+
+        // Si contiene solamente uploads
+        if (ruta.startsWith("uploads/")) {
+            return `http://localhost:3000/${ruta.replace(
+                "uploads/",
+                "uploads/juegos/"
+            )}`;
+        }
+
+        // Si solamente contiene el nombre del archivo
+        return `http://localhost:3000/uploads/juegos/${ruta.split("/").pop()}`;
+};
+
+
+
+    const convertirArray = (valor) => {
+        if (!valor) return [];
+        if (Array.isArray(valor)) return valor;
+        try {
+            const resultado = JSON.parse(valor);
+            return Array.isArray(resultado) ? resultado : [resultado];
+        } catch {
+            return String(valor).split(",").map(item => item.trim());
+        }
+    };
+
+    if (cargando) {
+        return <div className="detalle-juego">Cargando videojuego...</div>;
+    }
+
+    if (error || !juego) {
+        return <div className="detalle-juego">{error}</div>;
+    }
+
+    const categorias = convertirArray(juego.Categoria);
+    const tipos = convertirArray(juego.Tipo);
+
+    const guardarCambios = async (datos) => {
+        try {
+            await modificarJuego(juego.idJuego, datos);
+            setModalAbierto(false);
+            window.location.reload();
+        } catch (error) {
+            console.error("Error al modificar el juego:", error);
+        }
+    };
+
     return (
         <div className="detalle-juego">
             <div className="contenido-juego">
-                <div className="imagenes-juego">
+                <aside className="imagenes-juego">
 
                     <div className="portada-principal">
-                        <img
-                            src="../assets/dying-light.jpg"
-                            alt="Dying Light"
-                        />
-                    </div>
 
-                    <div className="miniaturas">
-                        <img src="../assets/" alt="" />
-                        <img src="../assets/dying-light-3.jpg" alt="" />
+                        {juego.Portada ? (
+                            <img
+                                src={obtenerRutaImagen(juego.Portada)}
+                                alt={juego.Titulo}
+                                onError={(e) => {
+                                    console.error("Error al cargar portada:", e.target.src);
+                                    e.target.style.display = "none";
+                                }}
+                            />
+                        ) : (
+                            <div className="sin-imagen">
+                                Sin portada disponible
+                            </div>
+                        )}
+
+                        {esAdministrador && (
+                            <button
+                                className="btn-editar-portada"
+                                onClick={() => setModalAbierto(true)}
+                                title="Editar videojuego"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                >
+                                    <path d="M12 20h9" />
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                </svg>
+                            </button>
+                        )}
+
                     </div>
 
                     <div className="compra-juego">
-                        <h3>$103.000</h3>
+                        <div className="precio-juego">
+                            <span>Precio</span>
+                            <h2>${juego.Precio}</h2>
+                        </div>
+
                         <button className="btn-carrito">
-                            Añadir al carrito
+                            <span>+</span> Añadir al carrito
                         </button>
-
                     </div>
 
-                </div>
+                </aside>
 
+                <main className="info-juego">
 
-
-                <div className="info-juego">
                     <div className="banner-juego">
-                        <img
-                            src="../assets/dying-light-logo.png"
-                            alt="Dying Light"
-                        />
+                        {juego.Banner && (
+                            <img
+                                src={obtenerRutaImagen(juego.Banner)}
+                                alt={`Banner de ${juego.Titulo}`}
+                            />
+                        )}
+
+                        <div className="banner-overlay">
+                            <span className="etiqueta-juego">VIDEOJUEGO</span>
+                            <h1>{juego.Titulo}</h1>
+                        </div>
                     </div>
 
-                    <div className="descripcion-juego">
+                    <section className="descripcion-juego">
+                        <h2>Acerca de este juego</h2>
                         <p>
-                            Lorem ipsum dolor sit amet, consectetur
-                            adipiscing elit, sed do eiusmod tempor
-                            incididunt ut labore et dolore magna
-                            aliqua. Ut enim ad minim veniam, quis
-                            nostrud exercitation ullamco laboris
-                            nisi ut aliquip ex ea commodo consequat.
-                            Duis aute irure dolor in reprehenderit
-                            in voluptate velit esse cillum dolore
-                            eu fugiat nulla pariatur. Excepteur sint.
+                            {juego.DescJuego ||
+                                "Este videojuego todavía no tiene una descripción."}
                         </p>
-                    </div>
+                    </section>
 
-                    <div className="caracteristicas">
-
-                        <div className="caracteristica">
-                            <span>Categoria:</span>
-
-                            <div className="etiquetas">
-                                <span>Zombis</span>
-                                <span>Terror</span>
+                    <section className="caracteristicas">
+                        <h2>Características</h2>
+                        <div className="caracteristicas-grid">
+                            <div className="caracteristica">
+                                <span>Categorías</span>
+                                <div className="etiquetas">
+                                    {categorias.length > 0
+                                        ? categorias.map((categoria, index) => (
+                                            <span key={index}>{categoria}</span>
+                                        ))
+                                        : <span>Sin categoría</span>
+                                    }
+                                </div>
                             </div>
-                        </div>
 
-                        <div className="caracteristica">
-                            <span>Tipo:</span>
-
-                            <div className="etiquetas">
-                                <span>Un jugador</span>
-                                <span className="etiqueta-secundaria">
-                                    Multijugador
-                                </span>
+                            <div className="caracteristica">
+                                <span>Tipo de juego</span>
+                                <div className="etiquetas">
+                                    {tipos.length > 0
+                                        ? tipos.map((tipo, index) => (
+                                            <span key={index}>{tipo}</span>
+                                        ))
+                                        : <span>Sin tipo</span>
+                                    }
+                                </div>
                             </div>
+
+                            <div className="caracteristica">
+                                <span>Saga</span>
+                                <strong>{juego.Saga || "Sin saga"}</strong>
+                            </div>
+
                         </div>
+                    </section>
 
-                        <div className="caracteristica">
-                            <span>Saga:</span>
-                            <span className="nombre-saga">
-                                Dying Light
-                            </span>
-                        </div>
-
-                    </div>
-
-                </div>
-
+                </main>
             </div>
-
-            <section className="complementos">
-
-                <div className="complementos-header">
-                    <h3>Complementos</h3>
-
-                    <a href="#">
-                        Ver más complementos →
-                    </a>
-                </div>
-
-                <div className="lista-complementos">
-
-                    <div className="complemento">
-                        <img
-                            src="../assets/dying-light-following.jpg"
-                            alt="Dying Light The Following"
-                        />
-
-                        <p>
-                            Dying Light
-                            <br />
-                            The Following
-                            <br />
-                            Enhanced Edition
-                        </p>
-                    </div>
-                </div>
-            </section>
+            {modalAbierto && createPortal(
+                <div className="modal-overlay">
+                    <FormularioJuego
+                        juego={juego}
+                        onGuardar={guardarCambios}
+                        onCancelar={() => setModalAbierto(false)}
+                    />
+                </div>,
+                document.body
+            )}
         </div>
     );
+
 }

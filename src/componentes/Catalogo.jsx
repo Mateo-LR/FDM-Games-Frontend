@@ -77,12 +77,9 @@ export default function Catalogo() {
 
     const obtenerRutaImagen = (ruta) => {
         if (!ruta) return null;
-
         if (ruta.startsWith("http")) {
             return ruta;
         }
-
-        // Si la ruta no contiene la carpeta juegos, la agregamos.
         if (!ruta.includes("/juegos/")) {
             ruta = `/uploads/juegos/${ruta.split("/").pop()}`;
         }
@@ -90,6 +87,30 @@ export default function Catalogo() {
         return `http://localhost:3000${ruta}`;
     };
 
+    const [usuario, setUsuario] = useState(() => {
+    try {
+        return JSON.parse(localStorage.getItem("usuario")) || null;
+    } catch {
+        return null;
+    }
+    });
+    const esAdministrador = usuario?.rol === "admin" || usuario?.Rol === "admin";
+
+    useEffect(() => {
+        const actualizarUsuario = () => {
+            try {
+                setUsuario(
+                    JSON.parse(localStorage.getItem("usuario")) || null
+                );
+            } catch {
+                setUsuario(null);
+            }
+        };
+        window.addEventListener("authChange", actualizarUsuario);
+        return () => {
+            window.removeEventListener("authChange", actualizarUsuario);
+        };
+    }, []);
     return (
         <div className="catalogo">
 
@@ -97,18 +118,21 @@ export default function Catalogo() {
                 <button className="btn-filtros">Filtros</button>
                 <h2>Secciones</h2>
 
-                <button className="btn-crear-juego" onClick={abrirCrear}>
-                    <span>crear juego</span>
-                    <svg 
-                        className="icono-mas" 
-                        viewBox="0 0 24 24" 
-                        fill="none" 
-                        stroke="currentColor" 
-                        strokeWidth="1.5"
-                    >
-                        <path d="M12 3v18M3 12h18" />
-                    </svg>
-                </button>
+                {esAdministrador && (
+                    <button className="btn-crear-juego" onClick={abrirCrear}>
+                        <span>Crear juego</span>
+                        <svg
+                            className="icono-mas"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                        >
+                            <path d="M12 3v18M3 12h18" />
+                        </svg>
+                    </button>
+                )}
+
             </div>
 
             <section className="seccion">
@@ -127,29 +151,33 @@ export default function Catalogo() {
 
                         {juegos.map((juego) => (
                             <div className="juego" key={juego.idJuego}>
-
                                 <div className="portada">
-                                    {juego.Portada ? (
-                                        <img
-                                            src={obtenerRutaImagen(juego.Portada)}
-                                            alt={juego.Titulo}
-                                            onError={(e) => {
-                                                console.log("Error al cargar:", e.target.src);
-                                            }}
-                                        />
-                                    ) : (
-                                        <span>Sin portada disponible</span>
-                                    )}
+                                    <Link to={`/detallejuego/${juego.idJuego}`}>
+                                        {juego.Portada ? (
+                                            <img
+                                                src={obtenerRutaImagen(juego.Portada)}
+                                                alt={juego.Titulo}
+                                            />
+                                        ) : (
+                                            <span>Sin portada disponible</span>
+                                        )}
+                                    </Link>
 
                                     <span className="precio">${juego.Precio}</span>
                                 </div>
 
-                                <h3>{juego.Titulo}</h3>
+                                <Link
+                                    to={`/detallejuego/${juego.idJuego}`}
+                                    className="link-detalle"
+                                >
+                                    <h3>{juego.Titulo}</h3>
+                                </Link>
 
-                                <button onClick={() => abrirEditar(juego)}>
-                                    Editar
-                                </button>
-
+                                {esAdministrador && (
+                                    <button onClick={() => abrirEditar(juego)}>
+                                        Editar
+                                    </button>
+                                )}
                             </div>
                         ))}
 

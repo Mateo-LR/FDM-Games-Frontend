@@ -11,7 +11,6 @@ export async function registrar(nombre,email,pass){
 };
 
 export async function iniciarSesion(identificador, pass) {
-
     const respuesta = await api.post('/api/auth/login', {
         identificador,
         pass

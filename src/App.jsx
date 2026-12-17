@@ -25,7 +25,7 @@ function App() {
           <Route path="/biblioteca" element={<Biblioteca />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
-          <Route path="/detallejuego" element={<DetalleJuego />} />
+          <Route path="/detallejuego/:id" element={<DetalleJuego />} />
           <Route path="/perfilusuario" element={<PerfilUsuario />} />
           <Route path="/sobrenosotros" element={<SobreNosotros />} />
           <Route path="/actualizaciones" element={<Actualizaciones />} />

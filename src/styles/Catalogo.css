@@ -193,3 +193,21 @@ h2{
     height: 24px;
     stroke-linecap: butt;
 }
+
+.link-detalle {
+    color: inherit;
+    text-decoration: none;
+}
+
+.link-detalle:hover {
+    color: #e63946;
+}
+
+.portada a {
+    display: block;
+    cursor: pointer;
+}
+
+.portada img {
+    cursor: pointer;
+}

@@ -29,6 +29,20 @@ export default function FormularioJuego({
     const [previewPortada, setPreviewPortada] = useState("");
     const [previewBanner, setPreviewBanner] = useState("");
 
+    const [errores, setErrores] = useState({});
+
+    const validar = () => {
+        const nuevos = {};
+        if (!previewPortada) {
+            nuevos.portada = "La portada es obligatoria";
+        }
+        if (!previewBanner) {
+            nuevos.banner = "El banner es obligatorio";
+        }
+        setErrores(nuevos);
+        return Object.keys(nuevos).length === 0;
+    };
+
     useEffect(() => {
         if (juego) {
             const categorias = Array.isArray(juego.Categoria)
@@ -82,7 +96,6 @@ export default function FormularioJuego({
 
     const manejarCambio = (e) => {
         const { name, value } = e.target;
-
         setFormulario(prev => ({
             ...prev,
             [name]: value
@@ -138,6 +151,7 @@ export default function FormularioJuego({
         if (archivo) {
             setArchivoPortada(archivo);
             setPreviewPortada(URL.createObjectURL(archivo));
+            setErrores(prev => ({ ...prev, portada: undefined }));
         }
     };
 
@@ -147,33 +161,33 @@ export default function FormularioJuego({
         if (archivo) {
             setArchivoBanner(archivo);
             setPreviewBanner(URL.createObjectURL(archivo));
+            setErrores(prev => ({ ...prev, banner: undefined }));
         }
-        };
+    };
 
         
-        const manejarSubmit = (e) => {
-            e.preventDefault();
+    const manejarSubmit = (e) => {
+        e.preventDefault();
+        if (!validar()) return;
+        const datos = new FormData();
+        datos.append("Titulo", formulario.titulo);
+        datos.append("DescJuego", formulario.descripcion);
+        datos.append("Precio", Number(formulario.precio));
+        datos.append("Saga", formulario.saga);
+        datos.append("Categoria", JSON.stringify(formulario.categorias));
+        datos.append("Tipo", JSON.stringify(formulario.tipos));
+        datos.append("Portada", formulario.portada || "");
+        datos.append("Banner", formulario.banner || "");
+        if (archivoPortada) {
+            datos.append("portada", archivoPortada);
+        }
 
-            const datos = new FormData();
+         if (archivoBanner) {
+            datos.append("banner", archivoBanner);
+         }
 
-            datos.append("Titulo", formulario.titulo);
-            datos.append("DescJuego", formulario.descripcion);
-            datos.append("Precio", Number(formulario.precio));
-            datos.append("Saga", formulario.saga);
-            datos.append("Categoria", JSON.stringify(formulario.categorias));
-            datos.append("Tipo", JSON.stringify(formulario.tipos));
-            datos.append("Portada", formulario.portada || "");
-            datos.append("Banner", formulario.banner || "");
-            if (archivoPortada) {
-                datos.append("portada", archivoPortada);
-            }
-
-            if (archivoBanner) {
-                datos.append("banner", archivoBanner);
-            }
-
-            onGuardar(datos);
-        };
+        onGuardar(datos);
+    };
 
     const manejarEliminar = () => {
         if (onEliminar && juego) {
@@ -224,7 +238,6 @@ export default function FormularioJuego({
 
                     <div className="campo-formulario">
                         <label>Precio</label>
-
                         <input
                             type="number"
                             name="precio"
@@ -238,7 +251,6 @@ export default function FormularioJuego({
 
                     <div className="campo-formulario">
                         <label>Saga</label>
-
                         <input
                             type="text"
                             name="saga"
@@ -251,13 +263,11 @@ export default function FormularioJuego({
                 </div>
                 <div className="campo-formulario">
                     <label>Categoría</label>
-
                     <div className="etiquetas">
 
                         {formulario.categorias.map((categoria) => (
                             <span className="etiqueta" key={categoria}>
                                 {categoria}
-
                                 <button
                                     type="button"
                                     onClick={() => eliminarCategoria(categoria)}
@@ -367,7 +377,7 @@ export default function FormularioJuego({
                     </div>
                 </div>
                 <div className="campo-formulario">
-                    <label>Banner</label>
+                    <label>Banner <span className="obligatorio">*</span></label>
 
                     <div className="preview-banner">
                         {previewBanner ? (
@@ -384,6 +394,7 @@ export default function FormularioJuego({
                         ) : (
                             <span>Sin imagen</span>
                         )}
+                        {errores.banner && <p className="mensaje-error">{errores.banner}</p>}
                     </div>
 
                     <label className="btn-archivo">
